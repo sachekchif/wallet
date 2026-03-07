@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, ReactNode } from "react";
 import {
   Card,
   Row,
@@ -19,7 +19,7 @@ import {
   FiCheckCircle,
   FiShield
 } from "react-icons/fi";
-import LogDetailsDrawer, { LogEntry } from "../../components/Logs/LogDetailsDrawer";
+import LogDetailsDrawer, { LogEntry } from "../../components/SystemLogs/LogDetailsDrawer";
 
 const { Title, Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -99,7 +99,7 @@ const LogsPage = () => {
   };
 
   const getStatusTag = (status: LogEntry["status"]) => {
-    const statusConfig = {
+    const statusConfig: Record<string, { class: string; icon: ReactNode }> = {
       success: { class: "bg-green-100 text-green-700 border border-green-200", icon: <FiCheckCircle /> },
       failure: { class: "bg-red-100 text-red-700 border border-red-200", icon: <FiAlertCircle /> },
       warning: { class: "bg-orange-100 text-orange-700 border border-orange-200", icon: <FiAlertCircle /> },
