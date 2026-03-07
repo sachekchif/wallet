@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Row, Col } from "antd";
 import AuthLayout from "./AuthLayout";
 import { ROUTES } from "../../router/Router";
-import CustomOtpInput from "../CustomInput/otpInput";
+import CustomOtpInput from "../CustomInput/OtpInput";
 import ResendTimer from "./ResendTimer";
 
 const OnboardingOTP = () => {

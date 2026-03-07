@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, Typography, Space, Alert } from "antd";
-import CustomOtpInput from "../CustomInput/otpInput";
+import CustomOtpInput from "../CustomInput/OtpInput";
 import ResendTimer from "../Auth/ResendTimer";
 
 const { Text, Title } = Typography;

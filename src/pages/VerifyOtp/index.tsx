@@ -11,7 +11,7 @@ import integrationFlow from "../../assets/images/Africa-technology-IF.jpg";
 import logo from "../../assets/images/sun.png";
 import { useVerifyLoginOtpMutation, useLoginMutation } from "../../store/api/authApi";
 import { ROUTES } from "../../router/Router";
-import CustomOtpInput from "../../components/CustomInput/otpInput";
+import CustomOtpInput from "../../components/CustomInput/OtpInput";
 import ResendTimer from "../../components/Auth/ResendTimer";
 
 

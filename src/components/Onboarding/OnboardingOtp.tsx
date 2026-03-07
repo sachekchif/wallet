@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Button } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
-import CustomOtpInput from "../CustomInput/otpInput";
+import CustomOtpInput from "../CustomInput/OtpInput";
 import ResendTimer from "../Auth/ResendTimer";
 
 interface OnboardingOtpProps {
