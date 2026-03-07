@@ -46,7 +46,7 @@ const Dashboard = preloadComponent(() => import('../pages/Dashboard/newInterface
 const AllCustomers = preloadComponent(() => import('../pages/Dashboard/AllCustomers'));
 const CustomerDetails = preloadComponent(() => import('../pages/Dashboard/CustomerDetails'));
 const Transactions = preloadComponent(() => import('../pages/Transactions'));
-const Logs = preloadComponent(() => import('../pages/Logs'));
+const Logs = preloadComponent(() => import('../pages/SystemLogs'));
 const Settings = preloadComponent(() => import('../pages/ProfileSettings'));
 const DeveloperTools = preloadComponent(() => import('../pages/DeveloperTools'));
 const OnboardingPage = preloadComponent(() => import('../pages/Onboarding'));
