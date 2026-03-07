@@ -1,0 +1,604 @@
+import { useEffect, useRef, useState } from "react";
+import { IoIosArrowDown, IoIosArrowUp, IoIosWallet } from "react-icons/io";
+import { FaRegCopy, FaArrowUp, FaMoneyBillTransfer, FaUserTag } from "react-icons/fa6";
+
+import { FiArrowDown, FiArrowUp } from "react-icons/fi";
+
+import { useGetDashboardStatsQuery } from "../../store/api/statsApi";
+import { useGetTransactionsQuery } from "../../store/api/transactionsApi";
+import Loader from "../../components/Loader";
+
+interface AccountCardProps {
+  type: string;
+  number: string;
+  balance: number;
+  bookBalance?: number;
+  allAccounts: Array<{
+    type: string;
+    number: string;
+    balance: number;
+  }>;
+  small?: boolean;
+}
+
+interface Transaction {
+  id: string;
+  name: string;
+  date: string;
+  amount: number;
+  type: "credit" | "debit";
+}
+
+interface CustomerStats {
+  total: number;
+  today: number;
+}
+
+const AccountCard = ({
+  number,
+  balance,
+  bookBalance = 0,
+  small = false,
+}: AccountCardProps) => {
+
+
+  // Format balance with smaller decimal part
+  const formatBalance = (amount: number) => {
+    const parts = amount.toFixed(2).split('.');
+    return (
+      <>
+        <span className="text-3xl">₦{parseInt(parts[0]).toLocaleString()}</span>
+        <span className="text-xl">.{parts[1]}</span>
+      </>
+    );
+  };
+
+  return (
+    <div
+      className={`relative bg-gradient-to-br from-[#005D30] to-[#011E10] shadow-sm text-white rounded-xl px-4 py-5 flex flex-col gap-5 overflow-hidden ${small ? "!gap-3" : ""
+        }`}
+    >
+      <IoIosWallet className="absolute -bottom-18 -right-6 opacity-20 w-40 h-40 pointer-events-none" />
+
+      {/* Background Pattern - removed as per requirement for other cards */}
+      {!small && (
+        <div className="absolute inset-0 border-2 border-green-600 rounded-xl opacity-20"></div>
+      )}
+
+      {/* Account Info Section */}
+      <div className="flex flex-col items-start justify-between h-full z-10">
+        <div className="flex justify-between w-full">
+          {/* Balance Display */}
+          <div className="w-full">
+            <div className="text-xs text-green-50 mb-1">Available Balance</div>
+            <div className="font-bold flex items-baseline">
+              {formatBalance(balance)}
+            </div>
+
+            {/* Book Balance */}
+            <div className="mt-2">
+              <div className="flex items-center">
+                <span className="text-xs text-green-100">Current balance: </span>
+                <span className="text-xs font-medium ml-2">
+                  {" "}₦{bookBalance.toLocaleString()}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {!small && (
+            <button className="bg-white text-green-700 h-fit hover:bg-green-50 font-semibold px-3 py-2 rounded-sm text-xs transition-colors">
+              Withdraw
+            </button>
+          )}
+        </div>
+
+        {/* Account Number with Copy Icon */}
+        <div className="flex flex-col items-start gap-1 rounded-lg w-full mt-4">
+          <span className="text-xs font-medium">Account number:</span>
+          <div className="flex items-center gap-2 text-sm font-semibold">
+            {number}{" "}
+            <FaRegCopy className="cursor-pointer hover:text-green-300 transition-colors" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// Flow Card Component - Updated version
+interface FlowCardProps {
+  inflowCount: number;
+  outflowCount: number;
+}
+
+const FlowCard = ({ inflowCount, outflowCount }: FlowCardProps) => {
+  const [activeTab, setActiveTab] = useState<"inflow" | "outflow">("inflow");
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const options = [
+    { value: "inflow" as const, label: "Inflow", icon: <FiArrowDown size={12} /> },
+    { value: "outflow" as const, label: "Outflow", icon: <FiArrowUp size={12} /> },
+  ];
+
+  const activeOption = options.find(opt => opt.value === activeTab);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  return (
+    <div className="relative border border-gray-200 shadow-xs bg-white text-white rounded-lg px-4 py-4 flex flex-col justify-between overflow-hidden">
+      {/* Header Section */}
+      <div className="flex justify-between items-start">
+        <div className="flex items-start gap-2 ">
+          <span className="text-black text-md font-medium">Transactions today</span>
+
+        </div>
+
+        {/* Modern Minimal Dropdown */}
+        <div className="relative" ref={dropdownRef}>
+          <button
+            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+            className="group flex items-center gap-2 bg-green-800 text-white hover:text-gray-900 text-xs font-medium px-3 py-2 rounded-sm transition-all duration-200 cursor-pointer"
+          >
+            <span className="flex items-center gap-1.5">
+              {activeOption?.icon}
+              <span className={activeTab === "inflow" ? "text-white" : "text-white"}>
+                {activeOption?.label}
+              </span>
+            </span>
+            <div className="transition-transform duration-200 group-hover:translate-y-0.5">
+              {isDropdownOpen ? (
+                <IoIosArrowUp className="w-3.5 h-3.5 text-white" />
+              ) : (
+                <IoIosArrowDown className="w-3.5 h-3.5 text-white" />
+              )}
+            </div>
+          </button>
+
+          {/* Dropdown Menu */}
+          {isDropdownOpen && (
+            <div className="absolute right-0 top-full mt-1 w-40 bg-white rounded-lg shadow-lg border border-gray-100 py-1 z-50 overflow-hidden">
+              {options.map((option) => (
+                <button
+                  key={option.value}
+                  onClick={() => {
+                    setActiveTab(option.value);
+                    setIsDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 text-sm transition-colors ${activeTab === option.value
+                    ? "bg-green-50 text-green-700 font-medium"
+                    : "text-gray-700 hover:bg-gray-50"
+                    }`}
+                >
+                  {option.icon}
+                  <span>{option.label}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Transaction Count Display */}
+      <div>
+        <div className="font-bold text-gray-900">
+          <div className="text-3xl">
+            {activeTab === "inflow" ? inflowCount.toLocaleString() : outflowCount.toLocaleString()}
+          </div>
+        </div>
+        <div className="text-sm text-gray-600 mt-2 flex items-center gap-1">
+
+          <div className="text-sm font-medium text-gray-700">
+            Total {activeTab === "inflow" ? "Received" : "Sent"} Today
+          </div>
+        </div>
+      </div>
+
+      <FaMoneyBillTransfer className="absolute -bottom-8 -right-6 opacity-20 w-30 h-30 pointer-events-none text-amber-500" />
+
+    </div>
+  );
+};
+
+// Customers Card Component
+interface CustomersCardProps {
+  stats: CustomerStats;
+}
+
+const CustomersCard = ({ stats }: CustomersCardProps) => {
+  return (
+    <div className="relative border border-gray-200 shadow-xs bg-white rounded-lg p-4 flex flex-col gap-4 overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center gap-2">
+        <FaUserTag className="text-black w-5 h-5" />
+        <div className="text-sm font-medium text-black">Customers</div>
+      </div>
+
+      {/* Stats Display */}
+      <div className="space-y-3">
+        <div>
+          <div className="text-2xl font-bold text-gray-900">
+            {stats.total.toLocaleString()}
+          </div>
+          <div className="text-sm text-gray-600">Total Customers</div>
+        </div>
+        <div className="pt-3 border-t border-blue-100">
+          <div className="text-sm font-semibold text-green-600">
+            +{stats.today.toLocaleString()}
+          </div>
+          <div className="text-xs text-gray-600">New Today</div>
+        </div>
+      </div>
+
+      {/* View All Button */}
+      <button className="absolute top-4 right-4 bg-green-800 text-white hover:bg-green-700 font-medium px-3 py-2 rounded-sm text-xs border ">
+        View All
+      </button>
+    </div>
+  );
+};
+
+// Transaction Table Component
+interface TransactionTableProps {
+  title: string;
+  type: "pending" | "failed";
+  transactions: Transaction[];
+}
+
+const TransactionTable = ({
+  title,
+  type,
+  transactions,
+}: TransactionTableProps) => {
+
+  const getEscalateButtonColor = () => {
+    return type === "pending" ? "bg-yellow-500" : "bg-red-500";
+  };
+
+  // Get amount color based on table type
+  const getAmountColor = (transactionType: "credit" | "debit") => {
+    if (type === "pending") {
+      return transactionType === "credit" ? "text-yellow-600" : "text-yellow-600";
+    } else {
+      return transactionType === "credit" ? "text-red-600" : "text-red-600";
+    }
+  };
+
+  const formatTransactionAmount = (amount: number, transactionType: string) => {
+    const parts = amount.toFixed(2).split('.');
+    const formatted = (
+      <div className="flex items-baseline">
+        <span className="text-sm">₦</span>
+        <span className="text-base">{parseInt(parts[0]).toLocaleString()}</span>
+        <span className="text-xs">.{parts[1]}</span>
+      </div>
+    );
+    return transactionType === "debit" ? (
+      <div className="flex items-baseline">
+        <span className="text-sm mr-1">-</span>
+        {formatted}
+      </div>
+    ) : formatted;
+  };
+
+  return (
+    <div className="bg-white rounded-sm border border-gray-200 overflow-hidden">
+      <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
+        <h3 className="text-md font-semibold text-gray-900">{title}</h3>
+        <button className="relative overflow-hidden text-green-500 hover:text-green-600 font-semibold underline text-sm px-3 py-1 rounded group">
+          <span className="relative z-10 text-xs">View All</span>
+          <div
+            className={`absolute inset-0 w-0 group-hover:w-full transition-all duration-300 ease-out`}
+          ></div>
+        </button>
+      </div>
+      <div className={`space-y-0 min-h-[160px] flex flex-col ${transactions.length === 0 ? "justify-center" : "justify-start"}`}>
+        {transactions.length === 0 ? (
+          <div className="py-8 flex flex-col items-center justify-center h-full">
+            <div className="bg-green-50 p-4 rounded-full mb-3 inline-flex items-center justify-center">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-green-600">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+              </svg>
+            </div>
+            <p className="text-gray-900 font-medium text-sm">No transactions found</p>
+          </div>
+        ) : (
+          transactions.map((transaction, index) => (
+            <div key={transaction.id}>
+              <div className="flex justify-between items-center p-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
+                <div className="flex items-center gap-3">
+
+                  <div>
+                    <div className="font-medium text-sm text-gray-900">
+                      {transaction.name}
+                    </div>
+                    <div className="text-xs text-gray-500">
+                      {transaction.date}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <div
+                      className={`font-medium ${getAmountColor(transaction.type)}`}
+                    >
+                      {formatTransactionAmount(
+                        transaction.amount,
+                        transaction.type
+                      )}
+                    </div>
+                  </div>
+                  <div className="relative group inline-block">
+                    <button className="relative overflow-hidden border border-gray-300 text-gray-600 hover:text-white text-xs p-1 rounded-md flex items-center justify-center w-8 h-8 hover:shadow-md transition-shadow duration-200">
+                      <span className="flex items-center justify-center z-10">
+                        <FaArrowUp className="w-4 h-4" />
+                      </span>
+                      <div
+                        className={`absolute inset-0 ${getEscalateButtonColor()} w-0 group-hover:w-full transition-all duration-300 ease-out`}
+                      ></div>
+                    </button>
+                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-xs font-medium rounded-md shadow-lg hidden group-hover:block whitespace-nowrap">
+                      Escalate
+                    </span>
+                  </div>
+                </div>
+              </div>
+              {index < transactions.length - 1 && (
+                <div className="border-t border-gray-200"></div>
+              )}
+            </div>
+          )))}
+      </div>
+    </div>
+  );
+};
+
+// Recent Transactions Table Component
+interface RecentTransactionsTableProps {
+  transactions: Transaction[];
+}
+
+const RecentTransactionsTable = ({
+  transactions,
+}: RecentTransactionsTableProps) => {
+  const formatAmount = (amount: number) => {
+    const parts = amount.toFixed(2).split('.');
+    return (
+      <div className="flex items-baseline">
+        <span className="text-sm">₦</span>
+        <span className="text-base">{parseInt(parts[0]).toLocaleString()}</span>
+        <span className="text-xs">.{parts[1]}</span>
+      </div>
+    );
+  };
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <div className="p-4">
+        <h3 className="text-lg font-semibold text-gray-900">
+          Recent Transactions
+        </h3>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="min-w-full divide-y divide-gray-200">
+          <thead className="bg-green-200/15">
+            <tr>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">
+                Name
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
+                Date
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
+                Type
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
+                Amount
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
+                Status
+              </th>
+              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody className="bg-white divide-y divide-gray-200">
+            {transactions.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="px-6 py-12 text-center">
+                  <div className="flex flex-col items-center justify-center space-y-3">
+                    <div className="bg-green-50 p-5 rounded-full inline-flex items-center justify-center">
+                      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-green-600">
+                        <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
+                        <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
+                        <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
+                      </svg>
+                    </div>
+                    <p className="text-gray-900 font-semibold text-base">No recent transactions</p>
+                    <p className="text-gray-500 text-sm max-w-sm mx-auto pointer-events-none">
+                      There are currently no transactions to display here.
+                    </p>
+                  </div>
+                </td>
+              </tr>
+            ) : (
+              transactions.map((transaction) => (
+                <tr
+                  key={transaction.id}
+                  className="hover:bg-gray-50 transition-colors"
+                >
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm font-medium text-gray-900">
+                      {transaction.name}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="text-sm text-gray-500">
+                      {transaction.date}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div className="flex items-center gap-2">
+                      <div className={`p-1.5 rounded-full ${transaction.type === "credit" ? "bg-green-100" : "bg-red-100"}`}>
+                        {transaction.type === "credit" ? (
+                          <FiArrowDown className="text-green-600 w-3 h-3" />
+                        ) : (
+                          <FiArrowUp className="text-red-600 w-3 h-3" />
+                        )}
+                      </div>
+                      <span
+                        className={`text-xs font-medium ${transaction.type === "credit" ? "text-green-800" : "text-red-800"
+                          }`}
+                      >
+                        {transaction.type === "credit" ? "Credit" : "Debit"}
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <div
+                      className={`font-medium flex items-baseline ${transaction.type === "credit" ? "text-green-600" : "text-red-600"
+                        }`}
+                    >
+                      {formatAmount(transaction.amount)}
+                    </div>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-600">
+                      Pending
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 whitespace-nowrap">
+                    <button className="text-green-600 hover:text-green-900 font-medium text-sm">
+                      View Details
+                    </button>
+                  </td>
+                </tr>
+              )))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+};
+
+// Main Wallet Overview Component
+const WalletOverview = () => {
+  const { data: statsData, isLoading: isStatsLoading, error: statsError } = useGetDashboardStatsQuery();
+  const { data: transactionsData, isLoading: isTransactionsLoading, error: transactionsError } = useGetTransactionsQuery();
+
+  if (isStatsLoading || isTransactionsLoading) {
+    return <Loader />;
+  }
+
+  if (statsError || transactionsError) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h2 className="text-xl font-bold text-red-600 mb-2">Failed to load dashboard data</h2>
+          <p className="text-gray-500">Please try refreshing the page or contact support.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const dashboardStats = statsData?.data;
+  const allTransactions = transactionsData?.data?.items || [];
+
+  const sampleAccounts = [
+    {
+      type: "Main Account",
+      number: dashboardStats?.accountNumber || "N/A",
+      balance: dashboardStats?.collectionsAccountBalance?.available_balance || 0
+    },
+  ];
+
+  const pendingTransactions = allTransactions
+    .filter(t => t.status.toLowerCase().includes('pending'))
+    .map(t => ({
+      id: t.id,
+      name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
+      date: new Date(t.date_created_time).toLocaleDateString(),
+      amount: t.amount,
+      type: 'credit' as const
+    }));
+
+  const failedTransactions = allTransactions
+    .filter(t => t.status.toLowerCase().includes('failed'))
+    .map(t => ({
+      id: t.id,
+      name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
+      date: new Date(t.date_created_time).toLocaleDateString(),
+      amount: t.amount,
+      type: 'debit' as const
+    }));
+
+  const recentTransactions = allTransactions.slice(0, 5).map(t => ({
+    id: t.id,
+    name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
+    date: new Date(t.date_created_time).toLocaleDateString(),
+    amount: t.amount,
+    type: t.transaction_type?.toLowerCase() === 'credit' ? 'credit' as const : 'debit' as const
+  }));
+
+  const customerStats = {
+    total: dashboardStats?.newCustomersToday?.total_customers || 0,
+    today: dashboardStats?.newCustomersToday?.total_new_customers_today || 0,
+  };
+
+  return (
+    <div className="px-6 py-4 space-y-6  min-h-screen bg-white">
+      <div className="flex justify-between items-center">
+        <h1 className="text-2xl font-bold text-gray-900">Welcome, Majekodunmi</h1>
+      </div>
+
+      {/* Top Cards Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <AccountCard
+          type="Main Account"
+          number={dashboardStats?.accountNumber || "N/A"}
+          balance={dashboardStats?.collectionsAccountBalance?.available_balance || 0}
+          bookBalance={dashboardStats?.collectionsAccountBalance?.current_balance || 0}
+          allAccounts={sampleAccounts}
+        />
+
+        <FlowCard
+          inflowCount={dashboardStats?.totalInflowToday?.total_inflow_today || 0}
+          outflowCount={dashboardStats?.totalOutflowToday?.total_outflow_today || 0}
+        />
+        <CustomersCard stats={customerStats} />
+      </div>
+
+      {/* Pending and Failed Transactions Tables */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <TransactionTable
+          title="Pending Transactions"
+          type="pending"
+          transactions={pendingTransactions}
+        />
+        <TransactionTable
+          title="Failed Transactions"
+          type="failed"
+          transactions={failedTransactions}
+        />
+      </div>
+
+      {/* Recent Transactions Table */}
+      <RecentTransactionsTable transactions={recentTransactions} />
+    </div>
+  );
+};
+
+export default WalletOverview;
