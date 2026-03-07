@@ -84,7 +84,10 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
   });
 
   const [switchEnv, { isLoading: isSwitching }] = useSwitchEnvironmentMutation();
-  const { data: profile } = useFetchProfileDetailsQuery();
+  const hasUser = !!sessionStorage.getItem("user");
+  const { data: profile } = useFetchProfileDetailsQuery(undefined, {
+    skip: !hasUser
+  });
 
   useEffect(() => {
     const env = profile?.data?.currentEnvironment;
