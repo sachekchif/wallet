@@ -2,6 +2,9 @@ import { useParams, useNavigate } from "react-router-dom";
 import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaStar, FaArrowLeft, FaBan, FaExchangeAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { FiDownload } from "react-icons/fi";
 import { useState } from "react";
+import { exportToCSV } from "../../Utils/exportUtils";
+import { useFetchCustomerQuery } from "../../store/api/customersApi";
+import { Spin, Result, Button, Empty } from "antd";
 
 // Reuse interfaces (in a real app these would be shared)
 interface Transaction {
@@ -28,21 +31,63 @@ const CustomerDetails = () => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("overview");
 
-    // Mock Customer Data (Simulating a fetch)
+    const { data: response, isLoading, isError, refetch } = useFetchCustomerQuery(id || "");
+
+    if (isLoading) {
+        return (
+            <div className="flex items-center justify-center min-h-[60vh]">
+                <Spin size="large" tip="Loading customer details..." />
+            </div>
+        );
+    }
+
+    if (isError || !response?.data?.customerDetails) {
+        return (
+            <div className="flex items-center justify-center min-h-[60vh]">
+                <Result
+                    status="error"
+                    title="Failed to Load Customer"
+                    subTitle="There was an error fetching the customer details. Please try again."
+                    extra={[
+                        <Button key="back" onClick={() => navigate(-1)}>Go Back</Button>,
+                        <Button key="retry" type="primary" onClick={() => refetch()}>Retry</Button>
+                    ]}
+                />
+            </div>
+        );
+    }
+
+    const apiCustomer = response.data.customerDetails;
+    const apiTransactions = response.data.customerTransactions || [];
+
+    // Map API data to UI structure
     const customer = {
-        id: id || "CUST-3541",
-        name: "Jane Cooper",
-        email: "jane.cooper@example.com",
-        phone: "+234 812 345 6789",
-        status: "active",
-        dateJoined: "Jan 12, 2024",
-        balance: 150000.00,
-        totalVolume: 450000.00,
-        totalTransactions: 24,
-        successfulTransactions: 20,
-        failedTransactions: 4,
-        address: "1600 Amphitheatre Parkway, CA, USA",
-        rating: 4.8
+        id: apiCustomer.id,
+        name: apiCustomer.customer_Name || `${apiCustomer.first_Name || ''} ${apiCustomer.last_Name || ''}`.trim() || 'No Name Provided',
+        email: apiCustomer.email,
+        phone: apiCustomer.phone_number,
+        status: apiCustomer.status,
+        dateJoined: apiCustomer.date_time_created ? new Date(apiCustomer.date_time_created).toLocaleDateString() : "N/A",
+        balance: apiCustomer.balance || 0,
+        totalVolume: apiCustomer.totalVolume || 0,
+        totalTransactions: apiCustomer.totalTransactions || 0,
+        successfulTransactions: apiCustomer.successfulTransactions || 0,
+        failedTransactions: apiCustomer.failedTransactions || 0,
+        address: apiCustomer.address || "No Address Provided",
+        rating: apiCustomer.rating || 0
+    };
+
+    const handleExportStatement = () => {
+        const dataToExport = mockTransactions.map(t => ({
+            'Transaction ID': t.id,
+            'Type': t.type,
+            'Description': t.description,
+            'Date': t.date,
+            'Status': t.status.toUpperCase(),
+            'Amount (NGN)': t.amount,
+            'Method': t.method
+        }));
+        exportToCSV(dataToExport, `Customer_Statement_${customer.id}`);
     };
 
     const getStatusBadge = (status: Transaction["status"]) => {
@@ -59,10 +104,10 @@ const CustomerDetails = () => {
     };
 
     return (
-        <div className="px-6 py-6 space-y-6 min-h-screen bg-transparent">
+        <div className="px-6 space-y-6 min-h-screen bg-transparent">
             {/* Header / Nav */}
             <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+                <div className="flex items-start gap-4">
                     <button
                         onClick={() => navigate(-1)}
                         className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-600"
@@ -70,7 +115,7 @@ const CustomerDetails = () => {
                         <FaArrowLeft />
                     </button>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">Customer Details</h1>
+                        <h1 className="text-2xl font-medium text-gray-900">Customer Details</h1>
                         <p className="text-sm text-gray-500">View and manage customer wallet information</p>
                     </div>
                 </div>
@@ -79,7 +124,10 @@ const CustomerDetails = () => {
                         <FaBan />
                         <span>Block Wallet</span>
                     </button>
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                    <button
+                        onClick={handleExportStatement}
+                        className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                    >
                         <FiDownload />
                         <span>Export Statement</span>
                     </button>
@@ -98,7 +146,7 @@ const CustomerDetails = () => {
                                 src={`https://ui-avatars.com/api/?name=${customer.name}&background=random&color=fff&size=200`}
                                 alt={customer.name}
                             />
-                            <h2 className="text-xl font-bold text-gray-900">{customer.name}</h2>
+                            <h2 className="text-xl font-medium tracking-wide text-gray-900">{customer.name}</h2>
                             <p className="text-sm text-gray-500 mb-2">{customer.id}</p>
 
                             <div className="flex items-center gap-2 mb-6">
@@ -225,29 +273,40 @@ const CustomerDetails = () => {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-gray-100">
-                                                {mockTransactions.slice(0, 3).map((trx) => (
-                                                    <tr key={trx.id} className="hover:bg-gray-50">
-                                                        <td className="px-4 py-3 text-sm text-gray-900">{trx.id}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-600">
-                                                            <div className="flex items-center gap-2">
-                                                                {trx.type === 'Deposit' && <FaArrowDown className="text-green-500" size={12} />}
-                                                                {trx.type === 'Withdrawal' && <FaArrowUp className="text-red-500" size={12} />}
-                                                                {trx.type === 'Transfer' && <FaExchangeAlt className="text-blue-500" size={12} />}
-                                                                {trx.type}
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-sm text-gray-600 max-w-[150px] truncate">{trx.description}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-500">{trx.date}</td>
-                                                        <td className="px-4 py-3">
-                                                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status)}`}>
-                                                                {trx.status}
-                                                            </span>
-                                                        </td>
-                                                        <td className={`px-4 py-3 text-sm font-medium text-right ${trx.type === 'Deposit' ? 'text-green-600' : 'text-gray-900'}`}>
-                                                            {trx.type === 'Deposit' ? '+' : ''}₦{trx.amount.toLocaleString()}
+                                                {apiTransactions.length > 0 ? (
+                                                    apiTransactions.slice(0, 3).map((trx: any) => (
+                                                        <tr key={trx.id || trx.reference} className="hover:bg-gray-50">
+                                                            <td className="px-4 py-3 text-sm text-gray-900">{trx.id || trx.reference || 'N/A'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-600">
+                                                                <div className="flex items-center gap-2">
+                                                                    {(trx.type === 'Deposit' || trx.transaction_type === 'credit') && <FaArrowDown className="text-green-500" size={12} />}
+                                                                    {(trx.type === 'Withdrawal' || trx.transaction_type === 'debit') && <FaArrowUp className="text-red-500" size={12} />}
+                                                                    {(trx.type === 'Transfer') && <FaExchangeAlt className="text-blue-500" size={12} />}
+                                                                    {trx.type || trx.transaction_type || 'Unknown'}
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[150px] truncate">{trx.description || trx.remarks || 'No Description'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-500">{trx.date || (trx.created_at ? new Date(trx.created_at).toLocaleDateString() : 'N/A')}</td>
+                                                            <td className="px-4 py-3">
+                                                                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status?.toLowerCase() || 'pending')}`}>
+                                                                    {trx.status || 'N/A'}
+                                                                </span>
+                                                            </td>
+                                                            <td className={`px-4 py-3 text-sm font-medium text-right ${(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? 'text-green-600' : 'text-gray-900'}`}>
+                                                                {(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? '+' : ''}₦{(trx.amount || 0).toLocaleString()}
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                ) : (
+                                                    <tr>
+                                                        <td colSpan={6} className="py-12">
+                                                            <Empty
+                                                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                                                description={<span className="text-gray-400 text-sm">No recent transactions found for this customer</span>}
+                                                            />
                                                         </td>
                                                     </tr>
-                                                ))}
+                                                )}
                                             </tbody>
                                         </table>
                                     </div>
@@ -257,7 +316,7 @@ const CustomerDetails = () => {
                             {activeTab === 'transactions' && (
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center">
-                                        <h3 className="text-lg font-bold text-gray-900">Transaction History ({mockTransactions.length})</h3>
+                                        <h3 className="text-xl font-bold text-gray-900">Transaction History ({apiTransactions.length > 0 ? apiTransactions.length : mockTransactions.length})</h3>
                                     </div>
                                     <div className="overflow-x-auto rounded-lg border border-gray-200">
                                         <table className="min-w-full divide-y divide-gray-200 bg-white">
@@ -272,29 +331,45 @@ const CustomerDetails = () => {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-gray-100">
-                                                {mockTransactions.map((trx) => (
-                                                    <tr key={trx.id} className="hover:bg-gray-50">
-                                                        <td className="px-4 py-3 text-sm text-gray-900">{trx.id}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-600">
-                                                            <div className="flex items-center gap-2">
-                                                                {trx.type === 'Deposit' && <FaArrowDown className="text-green-500" size={12} />}
-                                                                {trx.type === 'Withdrawal' && <FaArrowUp className="text-red-500" size={12} />}
-                                                                {trx.type === 'Transfer' && <FaExchangeAlt className="text-blue-500" size={12} />}
-                                                                {trx.type}
-                                                            </div>
-                                                        </td>
-                                                        <td className="px-4 py-3 text-sm text-gray-600 max-w-[200px] truncate">{trx.description}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-500 text-center">{trx.method}</td>
-                                                        <td className="px-4 py-3">
-                                                            <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status)}`}>
-                                                                {trx.status}
-                                                            </span>
-                                                        </td>
-                                                        <td className={`px-4 py-3 text-sm font-medium text-right ${trx.type === 'Deposit' ? 'text-green-600' : 'text-gray-900'}`}>
-                                                            {trx.type === 'Deposit' ? '+' : ''}₦{trx.amount.toLocaleString()}
+                                                {apiTransactions.length > 0 ? (
+                                                    apiTransactions.map((trx: any) => (
+                                                        <tr key={trx.id || trx.reference} className="hover:bg-gray-50">
+                                                            <td className="px-4 py-3 text-sm text-gray-900">{trx.id || trx.reference || 'N/A'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-600">
+                                                                <div className="flex items-center gap-2">
+                                                                    {(trx.type === 'Deposit' || trx.transaction_type === 'credit') && <FaArrowDown className="text-green-500" size={12} />}
+                                                                    {(trx.type === 'Withdrawal' || trx.transaction_type === 'debit') && <FaArrowUp className="text-red-500" size={12} />}
+                                                                    {(trx.type === 'Transfer') && <FaExchangeAlt className="text-blue-500" size={12} />}
+                                                                    {trx.type || trx.transaction_type || 'Unknown'}
+                                                                </div>
+                                                            </td>
+                                                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[200px] truncate">{trx.description || trx.remarks || 'No Description'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-500 text-center">{trx.method || trx.payment_method || 'N/A'}</td>
+                                                            <td className="px-4 py-3">
+                                                                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status?.toLowerCase() || 'pending')}`}>
+                                                                    {trx.status || 'N/A'}
+                                                                </span>
+                                                            </td>
+                                                            <td className={`px-4 py-3 text-sm font-medium text-right ${(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? 'text-green-600' : 'text-gray-900'}`}>
+                                                                {(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? '+' : ''}₦{(trx.amount || 0).toLocaleString()}
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                ) : (
+                                                    <tr>
+                                                        <td colSpan={6} className="py-20">
+                                                            <Empty
+                                                                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                                                description={
+                                                                    <div className="space-y-1">
+                                                                        <p className="text-gray-500 font-medium">No transactions found</p>
+                                                                        <p className="text-gray-400 text-xs text-center">This customer hasn't performed any transactions yet.</p>
+                                                                    </div>
+                                                                }
+                                                            />
                                                         </td>
                                                     </tr>
-                                                ))}
+                                                )}
                                             </tbody>
                                         </table>
                                     </div>

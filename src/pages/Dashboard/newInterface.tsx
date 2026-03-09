@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { IoIosArrowDown, IoIosArrowUp, IoIosWallet } from "react-icons/io";
 import { FaRegCopy, FaArrowUp, FaMoneyBillTransfer, FaUserTag } from "react-icons/fa6";
 
-import { FiArrowDown, FiArrowUp } from "react-icons/fi";
+import { FiArrowDown, FiArrowUp, FiRefreshCcw } from "react-icons/fi";
 
 import { useGetDashboardStatsQuery } from "../../store/api/statsApi";
 import { useGetTransactionsQuery } from "../../store/api/transactionsApi";
+import { useFetchProfileDetailsQuery } from "../../store/api/profileApi";
 import Loader from "../../components/Loader";
 
 interface AccountCardProps {
@@ -27,6 +29,8 @@ interface Transaction {
   date: string;
   amount: number;
   type: "credit" | "debit";
+  narration?: string;
+  status?: string;
 }
 
 interface CustomerStats {
@@ -86,11 +90,11 @@ const AccountCard = ({
             </div>
           </div>
 
-          {!small && (
+          {/* {!small && (
             <button className="bg-white text-green-700 h-fit hover:bg-green-50 font-semibold px-3 py-2 rounded-sm text-xs transition-colors">
               Withdraw
             </button>
-          )}
+          )} */}
         </div>
 
         {/* Account Number with Copy Icon */}
@@ -216,6 +220,7 @@ interface CustomersCardProps {
 }
 
 const CustomersCard = ({ stats }: CustomersCardProps) => {
+  const navigate = useNavigate();
   return (
     <div className="relative border border-gray-200 shadow-xs bg-white rounded-lg p-4 flex flex-col gap-4 overflow-hidden">
       {/* Header */}
@@ -241,7 +246,10 @@ const CustomersCard = ({ stats }: CustomersCardProps) => {
       </div>
 
       {/* View All Button */}
-      <button className="absolute top-4 right-4 bg-green-800 text-white hover:bg-green-700 font-medium px-3 py-2 rounded-sm text-xs border ">
+      <button
+        onClick={() => navigate("/customers")}
+        className="absolute top-4 right-4 bg-green-800 text-white hover:bg-green-700 font-medium px-3 py-2 rounded-sm text-xs border cursor-pointer"
+      >
         View All
       </button>
     </div>
@@ -294,7 +302,7 @@ const TransactionTable = ({
   return (
     <div className="bg-white rounded-sm border border-gray-200 overflow-hidden">
       <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
-        <h3 className="text-md font-semibold text-gray-900">{title}</h3>
+        <h3 className="text-md font-medium tracking-wide text-gray-900">{title}</h3>
         <button className="relative overflow-hidden text-green-500 hover:text-green-600 font-semibold underline text-sm px-3 py-1 rounded group">
           <span className="relative z-10 text-xs">View All</span>
           <div
@@ -365,6 +373,7 @@ const TransactionTable = ({
   );
 };
 
+
 // Recent Transactions Table Component
 interface RecentTransactionsTableProps {
   transactions: Transaction[];
@@ -373,11 +382,12 @@ interface RecentTransactionsTableProps {
 const RecentTransactionsTable = ({
   transactions,
 }: RecentTransactionsTableProps) => {
-  const formatAmount = (amount: number) => {
+  const navigate = useNavigate();
+  const formatAmount = (amount: number, type: "credit" | "debit") => {
     const parts = amount.toFixed(2).split('.');
     return (
-      <div className="flex items-baseline">
-        <span className="text-sm">₦</span>
+      <div className={`flex items-baseline font-medium ${type === "credit" ? "text-green-600" : "text-red-600"}`}>
+        <span className="text-sm mr-1">₦</span>
         <span className="text-base">{parseInt(parts[0]).toLocaleString()}</span>
         <span className="text-xs">.{parts[1]}</span>
       </div>
@@ -385,52 +395,58 @@ const RecentTransactionsTable = ({
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      <div className="p-4">
-        <h3 className="text-lg font-semibold text-gray-900">
+    <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+      <div className="p-5 border-b border-gray-100 flex justify-between items-center">
+        <h3 className="text-md font-medium tracking-wide text-gray-900">
           Recent Transactions
         </h3>
+        <button
+          onClick={() => navigate("/transactions")}
+          className="text-sm font-semibold text-green-600 hover:text-green-700 underline"
+        >
+          View All
+        </button>
       </div>
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-green-200/15">
+        <table className="min-w-full">
+          <thead className="bg-[#F8FAF9]">
             <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-800 uppercase tracking-wider">
-                Name
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                NAME
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
-                Date
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                DATE
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
-                Type
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                NARRATION
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
-                Amount
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                TYPE
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
-                Status
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                STATUS
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-800 uppercase tracking-wider">
-                Actions
+              <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                AMOUNT
+              </th>
+              <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                ACTION
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white divide-y divide-gray-100 border-t border-gray-100">
             {transactions.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center">
+                <td colSpan={7} className="px-6 py-12 text-center">
                   <div className="flex flex-col items-center justify-center space-y-3">
-                    <div className="bg-green-50 p-5 rounded-full inline-flex items-center justify-center">
-                      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="text-green-600">
+                    <div className="bg-green-50 p-5 rounded-full inline-flex items-center justify-center text-green-600">
+                      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4" />
                         <path d="M3 5v14a2 2 0 0 0 2 2h16v-5" />
                         <path d="M18 12a2 2 0 0 0 0 4h4v-4Z" />
                       </svg>
                     </div>
                     <p className="text-gray-900 font-semibold text-base">No recent transactions</p>
-                    <p className="text-gray-500 text-sm max-w-sm mx-auto pointer-events-none">
-                      There are currently no transactions to display here.
-                    </p>
                   </div>
                 </td>
               </tr>
@@ -438,50 +454,51 @@ const RecentTransactionsTable = ({
               transactions.map((transaction) => (
                 <tr
                   key={transaction.id}
-                  className="hover:bg-gray-50 transition-colors"
+                  className="hover:bg-gray-50/50 transition-colors"
                 >
-                  <td className="px-6 py-4 whitespace-nowrap">
+                  <td className="px-6 py-5 whitespace-nowrap">
                     <div className="text-sm font-medium text-gray-900">
                       {transaction.name}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="text-sm text-gray-500">
-                      {transaction.date}
+                  <td className="px-6 py-5 whitespace-nowrap text-sm text-gray-400">
+                    {transaction.date}
+                  </td>
+                  <td className="px-6 py-5 whitespace-nowrap">
+                    <div className="text-sm text-gray-600 max-w-[200px] truncate" title={transaction.narration}>
+                      {transaction.narration || "N/A"}
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center gap-2">
-                      <div className={`p-1.5 rounded-full ${transaction.type === "credit" ? "bg-green-100" : "bg-red-100"}`}>
+                  <td className="px-6 py-5 whitespace-nowrap">
+                    <div className="flex items-center gap-2.5">
+                      <div className={`w-7 h-7 rounded-full flex items-center justify-center ${transaction.type === "credit" ? "bg-green-50 text-green-600" : "bg-red-50 text-red-600"}`}>
                         {transaction.type === "credit" ? (
-                          <FiArrowDown className="text-green-600 w-3 h-3" />
+                          <FiArrowDown className="w-3.5 h-3.5" />
                         ) : (
-                          <FiArrowUp className="text-red-600 w-3 h-3" />
+                          <FaArrowUp className="w-3.5 h-3.5" />
                         )}
                       </div>
-                      <span
-                        className={`text-xs font-medium ${transaction.type === "credit" ? "text-green-800" : "text-red-800"
-                          }`}
-                      >
+                      <span className={`text-sm font-medium ${transaction.type === "credit" ? "text-green-600" : "text-red-500"}`}>
                         {transaction.type === "credit" ? "Credit" : "Debit"}
                       </span>
                     </div>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div
-                      className={`font-medium flex items-baseline ${transaction.type === "credit" ? "text-green-600" : "text-red-600"
-                        }`}
-                    >
-                      {formatAmount(transaction.amount)}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-600">
-                      Pending
+                  <td className="px-6 py-5 whitespace-nowrap">
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${transaction.status?.toLowerCase() === "successful"
+                      ? "bg-green-50 text-green-700"
+                      : "bg-red-50 text-red-700"
+                      }`}>
+                      {transaction.status || "N/A"}
                     </span>
                   </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <button className="text-green-600 hover:text-green-900 font-medium text-sm">
+                  <td className="px-6 py-5 whitespace-nowrap">
+                    {formatAmount(transaction.amount, transaction.type)}
+                  </td>
+                  <td className="px-6 py-5 whitespace-nowrap text-right">
+                    <button
+                      onClick={() => navigate(`/transactions/${transaction.id}`)}
+                      className="text-sm font-medium text-green-600 hover:text-green-700 bg-gray-100 px-3 py-1.5 rounded-md hover:bg-green-50 transition-colors"
+                    >
                       View Details
                     </button>
                   </td>
@@ -496,10 +513,11 @@ const RecentTransactionsTable = ({
 
 // Main Wallet Overview Component
 const WalletOverview = () => {
-  const { data: statsData, isLoading: isStatsLoading, error: statsError } = useGetDashboardStatsQuery();
-  const { data: transactionsData, isLoading: isTransactionsLoading, error: transactionsError } = useGetTransactionsQuery();
+  const { data: statsData, isLoading: isStatsLoading, error: statsError, refetch: refetchStats } = useGetDashboardStatsQuery();
+  const { data: transactionsData, isLoading: isTransactionsLoading, error: transactionsError, refetch: refetchTransactions } = useGetTransactionsQuery();
+  const { data: profileResponse, isLoading: isProfileLoading, refetch: refetchProfile } = useFetchProfileDetailsQuery();
 
-  if (isStatsLoading || isTransactionsLoading) {
+  if (isStatsLoading || isTransactionsLoading || isProfileLoading) {
     return <Loader />;
   }
 
@@ -532,7 +550,9 @@ const WalletOverview = () => {
       name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
       date: new Date(t.date_created_time).toLocaleDateString(),
       amount: t.amount,
-      type: 'credit' as const
+      type: 'credit' as const,
+      narration: t.narration,
+      status: t.status
     }));
 
   const failedTransactions = allTransactions
@@ -542,7 +562,9 @@ const WalletOverview = () => {
       name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
       date: new Date(t.date_created_time).toLocaleDateString(),
       amount: t.amount,
-      type: 'debit' as const
+      type: 'debit' as const,
+      narration: t.narration,
+      status: t.status
     }));
 
   const recentTransactions = allTransactions.slice(0, 5).map(t => ({
@@ -550,7 +572,9 @@ const WalletOverview = () => {
     name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
     date: new Date(t.date_created_time).toLocaleDateString(),
     amount: t.amount,
-    type: t.transaction_type?.toLowerCase() === 'credit' ? 'credit' as const : 'debit' as const
+    type: t.transaction_type?.toLowerCase() === 'credit' ? 'credit' as const : 'debit' as const,
+    narration: t.narration,
+    status: t.status
   }));
 
   const customerStats = {
@@ -558,27 +582,53 @@ const WalletOverview = () => {
     today: dashboardStats?.newCustomersToday?.total_new_customers_today || 0,
   };
 
+  const userName = profileResponse?.data?.userInfo?.fullName || "Majekodunmi";
+
+  const isRefreshing = isStatsLoading || isTransactionsLoading || isProfileLoading;
+
+  const handleRefresh = async () => {
+    try {
+      await Promise.all([
+        refetchStats(),
+        refetchTransactions(),
+        refetchProfile()
+      ]);
+    } catch (error) {
+      console.error("Refresh failed:", error);
+    }
+  };
+
   return (
     <div className="px-6 py-4 space-y-6  min-h-screen bg-white">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-900">Welcome, Majekodunmi</h1>
-      </div>
+      <div>
 
-      {/* Top Cards Section */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <AccountCard
-          type="Main Account"
-          number={dashboardStats?.accountNumber || "N/A"}
-          balance={dashboardStats?.collectionsAccountBalance?.available_balance || 0}
-          bookBalance={dashboardStats?.collectionsAccountBalance?.current_balance || 0}
-          allAccounts={sampleAccounts}
-        />
+        <div className="flex justify-between items-center mb-3">
+          <h1 className="text-xl font-medium text-gray-900">Welcome, {userName}</h1>
+          <button
+            onClick={handleRefresh}
+            className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-lg border border-gray-200 transition-colors"
+          >
+            <FiRefreshCcw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            <span className="text-xs font-medium">Refresh</span>
+          </button>
+        </div>
 
-        <FlowCard
-          inflowCount={dashboardStats?.totalInflowToday?.total_inflow_today || 0}
-          outflowCount={dashboardStats?.totalOutflowToday?.total_outflow_today || 0}
-        />
-        <CustomersCard stats={customerStats} />
+        {/* Top Cards Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <AccountCard
+            type="Main Account"
+            number={dashboardStats?.accountNumber || "N/A"}
+            balance={dashboardStats?.collectionsAccountBalance?.available_balance || 0}
+            bookBalance={dashboardStats?.collectionsAccountBalance?.current_balance || 0}
+            allAccounts={sampleAccounts}
+          />
+
+          <FlowCard
+            inflowCount={dashboardStats?.totalInflowToday?.total_inflow_today || 0}
+            outflowCount={dashboardStats?.totalOutflowToday?.total_outflow_today || 0}
+          />
+          <CustomersCard stats={customerStats} />
+        </div>
       </div>
 
       {/* Pending and Failed Transactions Tables */}

@@ -207,7 +207,7 @@ const VerifyOtpPage = () => {
                                     disabled={otp.length !== 6 || isVerifying}
                                     className={`
                     rounded-lg font-medium !p-5 flex items-center justify-center
-                    ${otp.length !== 6 ? '!bg-gray-200 !text-gray-400 border-none' : '!bg-[#01491d]'}
+                    ${otp.length !== 6 ? '!bg-gray-200 !text-gray-400 border-none' : '!bg-[#01491d] !text-white'}
                   `}
                                 >
                                     {isVerifying ? "Verifying..." : "Verify & Sign In"}

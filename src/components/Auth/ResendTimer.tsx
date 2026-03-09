@@ -33,7 +33,7 @@ const ResendTimer = ({ onResend, seconds = 60, disabled: externalDisabled, loadi
     };
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2 w-full">
             <div className="text-xs text-gray-500">
                 {timeLeft > 0 ? (
                     <p>

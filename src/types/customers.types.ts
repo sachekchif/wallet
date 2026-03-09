@@ -14,19 +14,21 @@ export interface CreateCustomerRequest {
 
 export interface Customer {
     id: string;
-    customer_Name: string;
+    customer_Name?: string;
+    first_Name?: string;
+    last_Name?: string;
     business_Name: string;
-    account_number: string;
+    account_number?: string;
     date_time_created: string;
     email: string;
     phone_number: string;
     tier: number;
     date_of_birth: string;
+    status: string;
 
     // Remaining UI-mapped fields that default safely when missing
     name?: string;
     phone?: string;
-    status: string;
     dateJoined?: string;
     balance?: number;
     totalVolume?: number;
@@ -52,5 +54,8 @@ export interface FetchCustomersResponse {
 export interface FetchCustomerResponse {
     statusCode: string;
     statusMessage: string;
-    data: Customer;
+    data: {
+        customerDetails: Customer;
+        customerTransactions: any[] | null;
+    };
 }

@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Button } from "antd";
-import { ROUTES } from "../../router/Router";
 
 const SuccessStep = () => {
     const navigate = useNavigate();
@@ -81,7 +80,7 @@ const SuccessStep = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
             >
-                <h1 className="text-4xl font-extrabold text-[#01491d] mb-4">
+                <h1 className="text-4xl font-semibold text-[#01491d] mb-4">
                     Onboarding Successful!
                 </h1>
 
@@ -93,7 +92,7 @@ const SuccessStep = () => {
                     type="primary"
                     size="large"
                     block
-                    onClick={() => navigate(ROUTES.LOGIN)}
+                    onClick={() => navigate("/")}
                     className="rounded-xl font-bold h-14 !bg-[#01491d] hover:!bg-[#023114] border-none shadow-lg"
                 >
                     Get Started Now

@@ -18,6 +18,13 @@ const AppLayout: React.FC = () => {
 
   const { sessionExpiredModal, logoutModal } = useSelector((state: RootState) => state.ui);
 
+  useEffect(() => {
+    console.log('AppLayout State Update:', {
+      sessionExpiredOpen: sessionExpiredModal.open,
+      logoutModalOpen: logoutModal.open
+    });
+  }, [sessionExpiredModal.open, logoutModal.open]);
+
   const handleLogoutClick = () => {
     dispatch(showLogoutModal());
   };
@@ -111,6 +118,38 @@ const AppLayout: React.FC = () => {
         onPrimaryAction={confirmSessionRedirect}
         color="#D32F2F" // Alert Red
       />
+
+      {/* Fallback Session Expired UI (in case Antd Modal is hidden/blocked) */}
+      {sessionExpiredModal.open && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          background: '#D32F2F',
+          color: 'white',
+          padding: '10px',
+          textAlign: 'center',
+          zIndex: 10000,
+          fontWeight: 'bold'
+        }}>
+          SESSION EXPIRED! <span style={{ marginLeft: '10px' }}>Please login again.</span>
+          <button
+            onClick={confirmSessionRedirect}
+            style={{
+              padding: '4px 12px',
+              marginLeft: '15px',
+              background: 'white',
+              color: 'black',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: 'pointer'
+            }}
+          >
+            Login Again
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { notification, Row, Col } from "antd";
+import { notification, Col } from "antd";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ROUTES } from "../../router/Router";
@@ -142,6 +142,10 @@ const OnboardingPage = () => {
             }
 
             setOnboardingData(prev => ({ ...prev, ...data }));
+
+            // Store the entire response from the API for automatic login
+            sessionStorage.setItem("user", JSON.stringify(response));
+
             setStep('success');
             sessionStorage.removeItem("onboarding_progress");
         } catch (error: any) {
@@ -155,9 +159,8 @@ const OnboardingPage = () => {
     return (
         <div className="h-screen !bg-white overflow-hidden">
             {contextHolder}
-            <Row className="h-full">
-                {/* Left Side - Visual Content (Mirrors Login) */}
-                <Col xs={0} md={14} className="relative h-full bg-gray-950">
+            <div className="flex h-full w-full">
+                <Col className="relative h-full hidden lg:block lg:w-[65%] bg-gray-950">
                     <div
                         className="absolute inset-0 bg-cover bg-center opacity-20 rounded-xl"
                         style={{ backgroundImage: `url('${developerIllustration}')` }}
@@ -195,14 +198,14 @@ const OnboardingPage = () => {
                 </Col>
 
                 {/* Right Side - Step-based Onboarding Forms */}
-                <Col xs={24} md={10} className="h-full !bg-white p-10 px-6 sm:px-16 overflow-auto">
+                <Col className="w-full lg:w-[35%] h-full !bg-white p-10 px-6 sm:px-16 overflow-auto">
                     <motion.div
                         className="w-full h-full flex !items-start !justify-center sm:justify-center flex-col"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5 }}
                     >
-                        <div className="flex flex-col items-center my-5 gap-3">
+                        <div className="flex flex-col items-center w-full my-5 gap-3">
                             <img
                                 src={logo}
                                 alt="Company Logo"
@@ -282,7 +285,7 @@ const OnboardingPage = () => {
                         </AnimatePresence>
                     </motion.div>
                 </Col>
-            </Row>
+            </div>
         </div>
     );
 };

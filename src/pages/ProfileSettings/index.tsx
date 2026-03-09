@@ -5,7 +5,7 @@ import { SecuritySection } from '../../components/PersonSettings/SecuritySection
 import { UserProfileSection } from '../../components/PersonSettings/UserProfileSection';
 // import { BillingSection } from '../../components/PersonSettings/BillingSection'; // keeping for reference if needed
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export const AccountSettingsPage = () => {
   const {
@@ -73,10 +73,10 @@ export const AccountSettingsPage = () => {
   ];
 
   return (
-    <div className="p-6">
+    <div className="px-6">
       <div className="mb-6">
-        <Title level={2} className="!mb-1">Settings</Title>
-        <Text type="secondary">Manage your personal profile and account security settings.</Text>
+        <h3 className=" text-xl font-medium tracking-wide">Settings</h3>
+        <p className="text-sm text-gray-600">Manage your personal profile and account security settings.</p>
       </div>
 
       <Tabs defaultActiveKey="1" items={items} />

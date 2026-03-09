@@ -34,8 +34,8 @@ const AccountDetailsForm = ({ onSubmit, loading }: AccountDetailsFormProps) => {
 
     return (
         <div className="w-full">
-            <div className="text-start mb-8">
-                <h2 className="text-gray-800 text-3xl font-bold mb-1">
+            <div className="text-center mb-8">
+                <h2 className="text-gray-800 text-3xl font-medium mb-1">
                     Complete Your Profile
                 </h2>
                 <p className="text-gray-500">

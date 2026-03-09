@@ -31,8 +31,8 @@ const OtpVerification = ({
 
   return (
     <div className="w-full ">
-      <div className="text-start mb-10">
-        <Title level={2} className="!mb-2 !text-3xl !font-bold">
+      <div className="text-center mb-10">
+        <Title level={2} className="!mb-2 !text-2xl !font-medium">
           Verification Code
         </Title>
         <Text type="secondary" className="text-lg">

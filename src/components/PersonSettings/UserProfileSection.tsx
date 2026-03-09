@@ -1,9 +1,9 @@
-import { Button, Card, Col, Form, Input, Row, Typography, Avatar, Upload, message } from 'antd';
-import { UserOutlined, UploadOutlined, MailOutlined, PhoneOutlined, SafetyCertificateOutlined, WarningOutlined } from '@ant-design/icons';
+import { Button, Card, Col, Form, Input, Row, message } from 'antd';
+import { UserOutlined, MailOutlined, PhoneOutlined, SafetyCertificateOutlined } from '@ant-design/icons';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-const { Title } = Typography;
+
 
 interface UserProfileInfo {
     fullName: string;
@@ -48,51 +48,99 @@ export const UserProfileSection = ({
         }
     };
 
-    const handleUpload = (info: any) => {
-        // Mock upload
-        if (info.file.status === 'done' || info.file.status === 'uploading') {
-            // usually we'd get the url from response, here we just mock
-            message.success(`${info.file.name} file uploaded successfully`);
-        }
-    };
+
 
     return (
         <div className="space-y-6">
             {/* KYC Status Section */}
-            <Card className="mt-6 border-l-4 border-l-amber-500 bg-amber-50/30">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-4">
-                        <div className={`p-3 rounded-full ${initialValues.kycStatus === 'verified' ? 'bg-green-100 text-green-600' : 'bg-amber-100 text-amber-600'}`}>
-                            {initialValues.kycStatus === 'verified' ? <SafetyCertificateOutlined className="text-xl" /> : <WarningOutlined className="text-xl" />}
-                        </div>
-                        <div>
-                            <Title level={5} className="!mb-1">
-                                KYC Verification Status: <span className={initialValues.kycStatus === 'verified' ? 'text-green-600' : 'text-amber-600 uppercase'}>{initialValues.kycStatus || 'UNVERIFIED'}</span>
-                            </Title>
-                            <Typography.Text type="secondary" className="text-sm">
+            <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-amber-50 to-amber-100/50 border border-amber-200 shadow-sm">
+                {/* Decorative accent line */}
+                <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${initialValues.kycStatus === 'verified' ? 'bg-green-500' : 'bg-amber-500'
+                    }`} />
+
+                <div className="px-4 py-5 sm:p-6">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+                        {/* Icon and content section */}
+                        <div className="flex-1 flex items-start gap-4 min-w-0">
+                            {/* Animated icon container */}
+                            {/* <div className={`
+                    relative flex-shrink-0 p-3 rounded-xl transition-all duration-300
+                    ${initialValues.kycStatus === 'verified'
+                                    ? 'bg-green-500 text-white shadow-lg shadow-green-200'
+                                    : 'bg-amber-500 text-white shadow-lg shadow-amber-200'
+                                }
+                `}>
                                 {initialValues.kycStatus === 'verified'
-                                    ? 'Your account is fully verified. You have access to all features.'
-                                    : 'Complete your KYC verification to unlock full account features and higher transaction limits.'}
-                            </Typography.Text>
+                                    ? <SafetyCertificateOutlined className="text-xl animate-pulse" />
+                                    : <WarningOutlined className="text-xl" />
+                                }
+                            </div> */}
+
+                            {/* Text content with improved typography */}
+                            <div className="space-y-1">
+                                <h1 className="!mb-0 font-medium text-gray-900 tracking-wide">
+                                    KYC Verification Status:{' '}
+                                    <span className={`
+                            inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-medium
+                            ${initialValues.kycStatus === 'verified'
+                                            ? 'bg-green-100 text-green-700'
+                                            : 'bg-amber-100 text-amber-700'
+                                        }
+                        `}>
+                                        {initialValues.kycStatus === 'verified' && (
+                                            <SafetyCertificateOutlined className="text-xs" />
+                                        )}
+                                        {initialValues.kycStatus?.toUpperCase() || 'UNVERIFIED'}
+                                    </span>
+                                </h1>
+
+                                <h3 className="block text-sm text-gray-600 leading-wide tracking-wide">
+                                    {initialValues.kycStatus === 'verified'
+                                        ? 'Your account is fully verified. You have access to all features and higher transaction limits.'
+                                        : 'Complete your KYC verification to unlock full account features and higher transaction limits.'}
+                                </h3>
+
+                                {/* Progress indicator for unverified users */}
+                                {initialValues.kycStatus !== 'verified' && (
+                                    <div className="mt-2 flex items-center gap-2">
+                                        <p className="text-xs">
+                                            Step 1 of 3 completed
+                                        </p>
+                                        <div className="h-1.5 w-24 bg-gray-200 rounded-full overflow-hidden">
+                                            <div className="h-full w-1/3 bg-amber-500 rounded-full animate-pulse" />
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
                         </div>
+
+                        {/* CTA Button with improved styling */}
+                        {initialValues.kycStatus !== 'verified' && (
+                            <div className="flex-shrink-0 w-full sm:w-auto">
+                                <Button
+                                    type="primary"
+                                    size="large"
+                                    className={`
+                            w-full sm:w-auto font-semibold shadow-md
+                            !bg-green-600
+                            hover:from-green-600 hover:to-green-700
+                            border-none text-white px-6 py-2.5
+                            transform transition-all duration-200
+                            hover:scale-105 hover:shadow-lg
+                            focus:ring-2 focus:ring-green-500 focus:ring-offset-2
+                        `}
+                                    onClick={() => navigate('/kyc')}
+                                >
+                                    Complete Verification
+                                </Button>
+                            </div>
+                        )}
                     </div>
-                    {initialValues.kycStatus !== 'verified' && (
-                        <Button
-                            type="primary"
-                            className="bg-amber-500 hover:bg-amber-600 text-white font-medium shadow-sm whitespace-nowrap"
-                            icon={<SafetyCertificateOutlined />}
-                            onClick={() => navigate('/kyc')}
-                        >
-                            Complete KYC
-                        </Button>
-                    )}
                 </div>
-            </Card>
+            </div>
 
             <Card>
-                <Title level={4} className="mb-6">
-                    Personal Profile
-                </Title>
+                <h3 className="mb-6 text-xl font-medium tracking-wide">Personal Profile</h3>
 
                 <Form
                     form={form}
@@ -101,7 +149,7 @@ export const UserProfileSection = ({
                     onFinish={handleFinish}
                 >
                     <Row gutter={24}>
-                        <Col xs={24} md={8} className="flex flex-col items-center mb-6 md:mb-0">
+                        {/* <Col xs={24} md={8} className="flex flex-col items-center mb-6 md:mb-0">
                             <div className="mb-4">
                                 <Avatar size={120} icon={<UserOutlined />} src={imageUrl} />
                             </div>
@@ -120,9 +168,9 @@ export const UserProfileSection = ({
                                     Max size of 3.1 MB
                                 </Typography.Text>
                             </div>
-                        </Col>
+                        </Col> */}
 
-                        <Col xs={24} md={16}>
+                        <Col className='!w-full'>
                             <Row gutter={16}>
                                 <Col xs={24} sm={12}>
                                     <Form.Item

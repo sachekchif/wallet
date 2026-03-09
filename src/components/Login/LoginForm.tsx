@@ -30,7 +30,7 @@ const LoginForm = ({
   return (
     <>
       <div className="text-center w-full mb-8">
-        <h2 className="text-gray-800 text-3xl font-bold mb-1">
+        <h2 className="text-gray-800 text-3xl font-medium mb-1">
           Login to your account
         </h2>
         <p className="text-gray-500">

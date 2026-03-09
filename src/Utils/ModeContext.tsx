@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { message } from 'antd';
+import { notification } from 'antd';
 import { useSwitchEnvironmentMutation } from '../store/api/configApi';
 import { useFetchProfileDetailsQuery } from '../store/api/profileApi';
 
@@ -56,6 +56,7 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
   defaultMode = 'Test',
   persistKey = 'appMode'
 }) => {
+  const [api, contextHolder] = notification.useNotification();
   const [mode, setModeState] = useState<AppMode>(() => {
     // 1. First, check if there's a currentEnvironment from the authenticated user
     try {
@@ -101,7 +102,17 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
 
   const handleEnvSwitch = async (newMode: AppMode) => {
     try {
-      await switchEnv({ envType: newMode.toUpperCase() }).unwrap();
+      const response = await switchEnv({ envType: newMode.toUpperCase() }).unwrap();
+
+      // Check for application-level errors returned with HTTP 200 (e.g., code 96)
+      if (response.statusCode === "96" || (response.statusCode !== "00" && response.statusCode !== undefined)) {
+        api.error({
+          message: 'Switch Failed',
+          description: response.statusMessage || `Failed to switch to ${newMode} mode`,
+          placement: 'topRight',
+        });
+        return;
+      }
 
       // Update local state
       setModeState(newMode);
@@ -118,7 +129,11 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
         sessionStorage.setItem("user", JSON.stringify(userData));
       }
 
-      message.success(`Successfully switched to ${newMode} mode`);
+      api.success({
+        message: 'Environment Switched',
+        description: `Successfully switched to ${newMode} mode`,
+        placement: 'topRight',
+      });
 
       // Dispatch custom event for consistency
       window.dispatchEvent(new CustomEvent('environmentSwitched', {
@@ -126,7 +141,11 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
       }));
 
     } catch (error: any) {
-      message.error(error.data?.statusMessage || `Failed to switch to ${newMode} mode`);
+      api.error({
+        message: 'Switch Failed',
+        description: error.data?.statusMessage || `Failed to switch to ${newMode} mode`,
+        placement: 'topRight',
+      });
       throw error;
     }
   };
@@ -219,6 +238,7 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
 
   return (
     <ModeContext.Provider value={value}>
+      {contextHolder}
       {children}
     </ModeContext.Provider>
   );

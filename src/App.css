@@ -1,36 +1,52 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@200..800&family=Space+Grotesk:wght@300..700&display=swap');
 @import "tailwindcss";
 
-/* Set Manrope as the main font for entire application */
+/* Set SF Pro Display as the main font for entire application */
 * {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'SF Pro Display', sans-serif;
 }
 
 body {
-  font-family: 'Manrope', sans-serif;
+  font-family: 'SF Pro Display', sans-serif;
   font-weight: 400;
 }
 
-/* Use Space Grotesk ONLY for account balances */
+/* Use Clash Display for titles and page titles */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.page-title,
+.title {
+  font-family: 'Clash Display', sans-serif;
+}
+
+/* Use Clash Display for account balances and numbers */
+.account-balance,
+.balance-large,
+.balance-medium,
+.balance-small,
+.number-font {
+  font-family: 'Clash Display', sans-serif;
+}
+
 .account-balance {
-  font-family: 'Space Grotesk', sans-serif;
-  font-weight: 700; /* Use bold for emphasis */
+  font-weight: 700;
+  /* Use bold for emphasis */
 }
 
 .balance-large {
-  font-family: 'Space Grotesk', sans-serif;
   font-weight: 700;
   font-size: 2rem;
 }
 
 .balance-medium {
-  font-family: 'Space Grotesk', sans-serif;
   font-weight: 600;
   font-size: 1.5rem;
 }
 
 .balance-small {
-  font-family: 'Space Grotesk', sans-serif;
   font-size: 1rem;
 }
 
@@ -42,12 +58,15 @@ body {
 .preserve-3d {
   transform-style: preserve-3d;
 }
+
 .perspective-1000 {
   perspective: 1000px;
 }
+
 .backface-hidden {
   backface-visibility: hidden;
 }
+
 /* Glassmorphic active menu item */
 .ant-menu-dark .ant-menu-item-selected {
   background: rgba(255, 255, 255, 0.15) !important;
@@ -112,6 +131,7 @@ body {
 }
 
 @keyframes ping {
+
   75%,
   100% {
     transform: scale(0.8);
@@ -120,10 +140,12 @@ body {
 }
 
 @keyframes pulse {
+
   0%,
   100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.5;
   }
@@ -131,7 +153,7 @@ body {
 
 
 /* Custom Transactions Table Styles */
-.custom-transactions-table .ant-table-thead > tr > th {
+.custom-transactions-table .ant-table-thead>tr>th {
   background-color: #f8fafc;
   font-weight: 600;
   color: #374151;
@@ -139,13 +161,13 @@ body {
   padding: 12px 8px;
 }
 
-.custom-transactions-table .ant-table-tbody > tr:hover > td {
+.custom-transactions-table .ant-table-tbody>tr:hover>td {
   background-color: #f3f4f6 !important;
   transform: translateY(-1px);
   transition: all 0.2s ease;
 }
 
-.custom-transactions-table .ant-table-tbody > tr > td {
+.custom-transactions-table .ant-table-tbody>tr>td {
   border-bottom: 1px solid #f3f4f6;
   padding: 12px 8px;
   transition: all 0.2s ease;
@@ -162,7 +184,7 @@ body {
   background-color: #f9fafb;
 }
 
-.custom-transactions-table .ant-table-summary > tr > td {
+.custom-transactions-table .ant-table-summary>tr>td {
   border-top: 2px solid #e5e7eb;
   font-weight: 600;
   padding: 12px 8px;
@@ -207,8 +229,8 @@ body {
   .custom-transactions-table .ant-table-thead {
     display: none;
   }
-  
-  .custom-transactions-table .ant-table-tbody > tr {
+
+  .custom-transactions-table .ant-table-tbody>tr {
     display: block;
     margin-bottom: 16px;
     border: 1px solid #e5e7eb;
@@ -216,15 +238,15 @@ body {
     padding: 16px;
     background: white;
   }
-  
-  .custom-transactions-table .ant-table-tbody > tr > td {
+
+  .custom-transactions-table .ant-table-tbody>tr>td {
     display: block;
     border: none;
     padding: 8px 0;
     text-align: left;
   }
-  
-  .custom-transactions-table .ant-table-tbody > tr > td:before {
+
+  .custom-transactions-table .ant-table-tbody>tr>td:before {
     content: attr(data-label);
     font-weight: 600;
     color: #374151;
@@ -232,7 +254,7 @@ body {
     display: inline-block;
     min-width: 80px;
   }
-  
+
   .custom-transactions-table .action-buttons {
     justify-content: center;
     margin-top: 12px;
@@ -245,18 +267,18 @@ body {
     background-color: #1f2937;
     border-color: #374151;
   }
-  
-  .custom-transactions-table .ant-table-thead > tr > th {
+
+  .custom-transactions-table .ant-table-thead>tr>th {
     background-color: #374151;
     color: #f9fafb;
     border-bottom-color: #4b5563;
   }
-  
-  .custom-transactions-table .ant-table-tbody > tr:hover > td {
+
+  .custom-transactions-table .ant-table-tbody>tr:hover>td {
     background-color: #374151 !important;
   }
-  
-  .custom-transactions-table .ant-table-tbody > tr > td {
+
+  .custom-transactions-table .ant-table-tbody>tr>td {
     background-color: #1f2937;
     color: #f9fafb;
     border-bottom-color: #374151;

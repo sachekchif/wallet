@@ -51,6 +51,7 @@ const Settings = preloadComponent(() => import('../pages/ProfileSettings'));
 const DeveloperTools = preloadComponent(() => import('../pages/DeveloperTools'));
 const OnboardingPage = preloadComponent(() => import('../pages/Onboarding'));
 const KYCOnboardingPage = preloadComponent(() => import('../pages/KYCOnboarding'));
+const TransactionDetails = preloadComponent(() => import('../pages/Transactions/TransactionDetails'));
 const NotFoundPage = preloadComponent(() => import('../pages/NotFoundPage'));
 
 export const routeConfig = [
@@ -196,6 +197,15 @@ export const routeConfig = [
           section: 'main'
         }
       },
+      {
+        path: '/transactions/:id',
+        element: (
+          <Suspense fallback={<Loader />}>
+            <TransactionDetails.LazyComponent />
+          </Suspense>
+        ),
+        hideFromSidebar: true
+      },
       // {
       //   path: '/api/management',
       //   element: (
@@ -293,7 +303,8 @@ export const routeConfig = [
   }
 ];
 
-export const router = createBrowserRouter(routeConfig, { basename: "/STBWalletsMerchants/" });
+// export const router = createBrowserRouter(routeConfig, { basename: "/STBWalletsMerchants/" });
+export const router = createBrowserRouter(routeConfig);
 
 export const ROUTES = {
   LOGIN: '/login',

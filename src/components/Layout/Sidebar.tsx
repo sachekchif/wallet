@@ -32,22 +32,20 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
 
   return (
     <aside
-      className={`fixed border-r border-gray-200 inset-y-0 left-0 z-30 bg-white text-white px-4 py-3 transform ${
-        isOpen ? 'translate-x-0 m-1 rounded-md' : '-translate-x-full'
-      } ${
-        isCollapsed ? 'w-24' : 'w-62'
-      } lg:translate-x-0 lg:static lg:inset-0 transition-all duration-300 ease-in-out flex flex-col`}
+      className={`fixed border-r border-gray-200 inset-y-0 left-0 z-30 bg-white text-white px-4 py-3 transform ${isOpen ? 'translate-x-0 m-1 rounded-md' : '-translate-x-full'
+        } ${isCollapsed ? 'w-24' : 'w-62'
+        } lg:translate-x-0 lg:static lg:inset-0 transition-all duration-300 ease-in-out flex flex-col`}
     >
       {/* Header */}
       <div className={`flex items-center mb-6 ${isCollapsed ? 'justify-center' : ''}`}>
-        <img 
-          src={logo} 
-          alt="Merchant Wallet Logo" 
-          className="h-10 w-10 p-2 rounded-full bg-white transition-all duration-300" 
+        <img
+          src={logo}
+          alt="Merchant Wallet Logo"
+          className="h-10 w-10 p-2 rounded-full bg-white transition-all duration-300"
         />
         {!isCollapsed && (
-          <span className="text-md text-gray-800 font-bold whitespace-nowrap ml-4">
-            Merchant Wallet
+          <span className="text-md text-gray-800 font-semibold whitespace-nowrap ">
+            SunWallet
           </span>
         )}
       </div>
@@ -58,7 +56,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
           <div key={section.section}>
             {/* Section Title - Hide when collapsed */}
             {!isCollapsed && section.section && (
-              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider px-2 py-2">
+              <h3 className="text-xs font-medium text-gray-500 uppercase tracking-wider px-2 py-2">
                 {section.section}
               </h3>
             )}
@@ -68,16 +66,14 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
                   <NavLink
                     to={item.path}
                     className={({ isActive }) =>
-                      `flex items-center transition-colors duration-200 ${
-                        isActive 
-                          ? 'bg-green-800 text-white' 
-                          : isCollapsed 
-                            ? 'bg-white text-black' 
-                            : 'text-black'
-                      } ${
-                        isCollapsed 
-                          ? 'justify-center rounded-full w-10 h-10 mx-auto' 
-                          : 'p-2 rounded-md hover:bg-gray-300'
+                      `flex items-center transition-colors duration-200 ${isActive
+                        ? 'bg-green-800 text-white hover:bg-green-700'
+                        : isCollapsed
+                          ? 'bg-white text-black'
+                          : 'text-black'
+                      } ${isCollapsed
+                        ? 'justify-center rounded-full w-10 h-10 mx-auto'
+                        : 'p-2 rounded-md hover:bg-gray-300'
                       }`
                     }
                     aria-label={item.name}
@@ -85,9 +81,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
                   >
                     {({ isActive }) => (
                       <>
-                        <div className={`flex items-center justify-center ${
-                          isCollapsed ? 'text-sm' : ''
-                        }`}>
+                        <div className={`flex items-center justify-center ${isCollapsed ? 'text-sm' : ''
+                          }`}>
                           {isActive ? item.activeIcon : item.icon}
                         </div>
                         {!isCollapsed && (
@@ -104,17 +99,15 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
       </nav>
 
       {/* Footer with Logout and Collapse Button */}
-      <div className={`mt-auto border-t border-gray-300 pt-4 gap-2 w-full ${
-        isCollapsed ? 'flex flex-col items-center' : 'flex'
-      }`}>
+      <div className={`mt-auto border-t border-gray-300 pt-4 gap-2 w-full ${isCollapsed ? 'flex flex-col items-center' : 'flex'
+        }`}>
         {/* Logout Button */}
         <button
           onClick={onLogout}
-          className={`flex items-center transition-colors duration-200 hover:bg-gray-300 hover:text-black ${
-            isCollapsed 
-              ? ' text-black justify-center rounded-full w-10 h-10' 
-              : 'text-black p-2 rounded-md w-full'
-          }`}
+          className={`flex items-center transition-colors duration-200 hover:bg-gray-300 hover:text-black ${isCollapsed
+            ? ' text-black justify-center rounded-full w-10 h-10'
+            : 'text-black p-2 rounded-md w-full'
+            }`}
           aria-label="Logout"
         >
           <FiLogOut className={`${isCollapsed ? 'text-xl' : 'h-5 w-5'}`} />
@@ -124,11 +117,10 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
         {/* Collapse Button */}
         <button
           onClick={toggleSidebar}
-          className={`flex items-center transition-colors duration-200 hover:bg-gray-300 hover:text-black ${
-            isCollapsed 
-              ? ' text-black justify-center rounded-full w-10 h-10 mt-2' 
-              : 'text-black p-2 rounded-full'
-          }`}
+          className={`flex items-center transition-colors duration-200 hover:bg-gray-300 hover:text-black ${isCollapsed
+            ? ' text-black justify-center rounded-full w-10 h-10 mt-2'
+            : 'text-black p-2 rounded-full'
+            }`}
           aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {isCollapsed ? (

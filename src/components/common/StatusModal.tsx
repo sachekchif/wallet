@@ -31,6 +31,9 @@ export const StatusModal: React.FC<StatusModalProps> = ({
     loading = false,
     color = '#7C3AED', // Default purple
 }) => {
+    if (open) {
+        console.log(`StatusModal "${title}" is now OPEN`);
+    }
     return (
         <Modal
             open={open}

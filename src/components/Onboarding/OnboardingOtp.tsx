@@ -16,15 +16,15 @@ const OnboardingOtp = ({ email, onVerify, loading, onBack }: OnboardingOtpProps)
 
     return (
         <div className="w-full">
-            <div className="mb-8">
+            <div className="mb-8 text-center">
                 <button
                     onClick={onBack}
-                    className="flex items-center text-gray-500 hover:text-green-700 transition-colors mb-6 group"
+                    className="flex items-center text-gray-500 hover:text-green-700 transition-colors mt-6 group"
                 >
                     <ArrowLeftOutlined className="mr-2 group-hover:-translate-x-1 transition-transform" />
                     Back
                 </button>
-                <h2 className="text-gray-800 text-3xl font-bold mb-1">
+                <h2 className="text-gray-800 text-2xl font-medium mb-1">
                     Verify Your Email
                 </h2>
                 <p className="text-gray-500">
@@ -49,7 +49,7 @@ const OnboardingOtp = ({ email, onVerify, loading, onBack }: OnboardingOtpProps)
                         loading={loading}
                         disabled={otp.length !== 6}
                         onClick={() => onVerify(otp)}
-                        className="rounded-lg font-medium !bg-[#01491d] !p-6"
+                        className="rounded-lg font-medium !bg-[#01491d] !text-white !p-6"
                     >
                         {loading ? "Verifying..." : "Verify OTP"}
                     </Button>
@@ -59,11 +59,11 @@ const OnboardingOtp = ({ email, onVerify, loading, onBack }: OnboardingOtpProps)
                         disabled={loading}
                         seconds={60}
                     />
+                    {/* <p className="text-sm text-gray-400 font-medium text-center">
+                        Check your inbox (and spam folder) for the code
+                    </p> */}
                 </div>
 
-                <p className="text-sm text-gray-400 font-medium text-center">
-                    Check your inbox (and spam folder) for the code
-                </p>
             </div>
         </div>
     );

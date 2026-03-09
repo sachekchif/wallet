@@ -18,7 +18,7 @@ import {
     FiAlertCircle
 } from 'react-icons/fi';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 const DeveloperTools: React.FC = () => {
     const [showSecret, setShowSecret] = useState(false);
@@ -53,8 +53,8 @@ const DeveloperTools: React.FC = () => {
             {/* Header */}
             <div className="flex justify-between items-start mb-8">
                 <div>
-                    <Title level={2} className="!mb-1">Developer Tools</Title>
-                    <Text type="secondary">Manage your API configuration and monitor developer activity.</Text>
+                    <h3 className="text-xl font-medium tracking-wide">Developer Tools</h3>
+                    <p className="text-sm text-gray-600">Manage your API configuration and monitor developer activity.</p>
                 </div>
                 <Button
                     type="primary"

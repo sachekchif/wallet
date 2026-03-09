@@ -7,7 +7,8 @@ import {
   Button,
   Space,
   Typography,
-  DatePicker
+  DatePicker,
+  message
 } from "antd";
 import {
   FiSearch,
@@ -20,6 +21,7 @@ import {
   FiShield
 } from "react-icons/fi";
 import LogDetailsDrawer, { LogEntry } from "../../components/SystemLogs/LogDetailsDrawer";
+import { exportToCSV } from "../../Utils/exportUtils";
 
 const { Title, Text } = Typography;
 const { RangePicker } = DatePicker;
@@ -90,12 +92,31 @@ const LogsPage = () => {
 
   const handleRefresh = () => {
     setLoading(true);
-    setTimeout(() => setLoading(false), 800);
+    setTimeout(() => {
+      setLoading(false);
+      message.success("System logs refreshed");
+    }, 1000);
   };
 
   const handleRowClick = (record: LogEntry) => {
     setSelectedLog(record);
     setDrawerVisible(true);
+  };
+
+  const handleExportLogs = () => {
+    const dataToExport = mockLogs.map(log => ({
+      'Log ID': log.id,
+      'Timestamp': log.timestamp,
+      'Action': log.action,
+      'User': log.user.name,
+      'Email': log.user.email,
+      'Role': log.user.role,
+      'Module': log.module,
+      'Status': log.status.toUpperCase(),
+      'IP Address': log.ipAddress,
+      'Details': log.details
+    }));
+    exportToCSV(dataToExport, 'System_Audit_Logs');
   };
 
   const getStatusTag = (status: LogEntry["status"]) => {
@@ -114,12 +135,12 @@ const LogsPage = () => {
   };
 
   return (
-    <div className="p-6 min-h-screen bg-transparent space-y-8">
+    <div className="px-6 min-h-screen bg-transparent space-y-8">
       {/* Header Area */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <Title level={2} className="!mb-1">Audit Logs</Title>
-          <Text type="secondary">Track and monitor all system activities and user actions.</Text>
+        <div className="">
+          <h3 className=" text-xl font-medium tracking-wide">Audit Logs</h3>
+          <p className="text-gray-500 text-sm">Track and monitor all system activities and user actions.</p>
         </div>
         <Space wrap>
           <Button
@@ -128,7 +149,11 @@ const LogsPage = () => {
           >
             Refresh
           </Button>
-          <Button type="default" icon={<FiFilter />}>
+          <Button
+            type="default"
+            icon={<FiFilter />}
+            onClick={handleExportLogs}
+          >
             Export Logs
           </Button>
         </Space>

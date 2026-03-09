@@ -18,64 +18,42 @@ import {
   FiRefreshCcw
 } from "react-icons/fi";
 import { FaFileInvoiceDollar } from "react-icons/fa";
+import { exportToCSV, downloadReceipt } from "../../Utils/exportUtils";
+import { useGetTransactionsQuery } from "../../store/api/transactionsApi";
+import Loader from "../../components/Loader";
 import TransactionDetailDrawer, { Transaction } from "../../components/Transactions/TransactionDetailDrawer";
 import FilterModal from "../../components/common/FilterModal";
-import { exportToCSV, downloadReceipt } from "../../Utils/exportUtils";
 
 const { Title, Text } = Typography;
 
-// Mock Data
-const mockTransactions: Transaction[] = [
-  {
-    id: "1", reference: "REF-293848576",
-    customer: { name: "Adewale John", email: "adewale.j@gmail.com" },
-    type: "Deposit", amount: 50000, fee: 750, total: 50750,
-    status: "successful", date: "2025-01-20 14:30:00",
-    channel: "Bank Transfer", description: "Wallet Funding"
-  },
-  {
-    id: "2", reference: "REF-102938475",
-    customer: { name: "Chinonso Okoro", email: "chinonso.o@yahoo.com" },
-    type: "Transfer", amount: 15000, fee: 100, total: 15100,
-    status: "pending", date: "2025-01-21 09:15:00",
-    channel: "Wallet Transfer", description: "Payment for Goods"
-  },
-  {
-    id: "3", reference: "REF-847563920",
-    customer: { name: "Sarah Williams", email: "sarah.w@stb.com" },
-    type: "Withdrawal", amount: 25000, fee: 200, total: 24800,
-    status: "failed", date: "2025-01-19 18:45:00",
-    channel: "Bank Withdrawal", description: "Personal Expenses"
-  },
-  {
-    id: "4", reference: "REF-556473829",
-    customer: { name: "Ibrahim Musa", email: "ibrahim.m@gmail.com" },
-    type: "Bill Payment", amount: 12500, fee: 50, total: 12550,
-    status: "successful", date: "2025-01-22 11:00:00",
-    channel: "Electricity Bill", description: "AEDC Payment"
-  },
-  {
-    id: "5", reference: "REF-334455667",
-    customer: { name: "Blessing Effiong", email: "bless.e@gmail.com" },
-    type: "Deposit", amount: 100000, fee: 1500, total: 101500,
-    status: "successful", date: "2025-01-22 15:20:00",
-    channel: "USSD", description: "Business Funding"
-  },
-];
+// Mock Data removed
 
 const TransactionsPage = () => {
-  const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
-  const [drawerVisible, setDrawerVisible] = useState(false);
-  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const { data: transactionsData, isLoading: isTransactionsLoading, isFetching, refetch } = useGetTransactionsQuery();
 
   const handleRefresh = () => {
-    setLoading(true);
-    setTimeout(() => setLoading(false), 800);
+    refetch();
   };
 
+  const transactions = (transactionsData?.data?.items || []).map(t => ({
+    id: t.id,
+    reference: t.session_id || `REF-${t.id.substring(0, 8).toUpperCase()}`,
+    customer: {
+      name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
+      email: "customer@example.com" // Email not in the provided API response
+    },
+    type: t.transaction_type as any,
+    amount: t.amount,
+    fee: 0, // Fee not in the provided API response
+    total: t.amount,
+    status: t.status.toLowerCase() as any,
+    date: new Date(t.date_created_time).toLocaleString(),
+    channel: "N/A",
+    description: t.narration
+  }));
+
   const handleExportReport = () => {
-    const dataToExport = mockTransactions.map(t => ({
+    const dataToExport = transactions.map(t => ({
       'Reference': t.reference,
       'Customer Name': t.customer.name,
       'Customer Email': t.customer.email,
@@ -91,20 +69,24 @@ const TransactionsPage = () => {
     exportToCSV(dataToExport, 'Merchant_Transactions_Report');
   };
 
+  const [selectedTransaction, setSelectedTransaction] = useState<any | null>(null);
+  const [drawerVisible, setDrawerVisible] = useState(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
+
   const handleRowClick = (record: Transaction) => {
     setSelectedTransaction(record);
     setDrawerVisible(true);
   };
 
-  const getStatusTag = (status: Transaction["status"]) => {
-    const statusClasses = {
+  const getStatusTag = (status: any) => {
+    const statusClasses: any = {
       successful: "bg-green-100 text-green-700 border border-green-200",
       failed: "bg-red-100 text-red-700 border border-red-200",
       pending: "bg-orange-100 text-orange-700 border border-orange-200",
     };
     return (
       <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClasses[status]}`}>
-        {status.toUpperCase()}
+        {status?.toUpperCase()}
       </span>
     );
   };
@@ -112,17 +94,18 @@ const TransactionsPage = () => {
 
 
   return (
-    <div className="p-6 min-h-screen bg-transparent space-y-8">
+    <div className="px-6 min-h-screen bg-transparent space-y-8">
       {/* Header Area */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <Title level={3} className="!mb-1">Transaction History</Title>
-          <Text type="secondary">Monitor and manage all your merchant transactions seamlessly.</Text>
+        <div className="">
+          <h3 className=" text-xl font-medium tracking-wide">Transaction History</h3>
+          <p className="text-gray-500 text-sm">Monitor and manage all your merchant transactions seamlessly.</p>
         </div>
         <Space wrap>
           <Button
-            icon={<FiRefreshCcw className={loading ? 'animate-spin' : ''} />}
+            icon={<FiRefreshCcw className={isFetching ? 'animate-spin' : ''} />}
             onClick={handleRefresh}
+            loading={isTransactionsLoading}
           >
             Refresh
           </Button>
@@ -268,62 +251,76 @@ const TransactionsPage = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-100">
-              {mockTransactions.map((trx) => (
-                <tr
-                  key={trx.id}
-                  className="hover:bg-green-50/20 transition-colors duration-150 cursor-pointer group"
-                  onClick={() => handleRowClick(trx)}
-                >
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
-                    {trx.date}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">
-                    {trx.reference}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex flex-col">
-                      <div className="text-sm font-semibold text-gray-900">{trx.customer.name}</div>
-                      <div className="text-xs text-gray-500">{trx.customer.email}</div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
-                      {trx.type === "Deposit" ? <FiArrowDownLeft className="text-green-500" /> : <FiArrowUpRight className="text-red-500" />}
-                      {trx.type}
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap font-bold text-gray-900">
-                    ₦{trx.amount.toLocaleString()}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    {getStatusTag(trx.status)}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleRowClick(trx);
-                        }}
-                        className="text-gray-400 hover:text-green-600 transition-colors p-1.5 rounded-md hover:bg-green-50"
-                        title="View Details"
-                      >
-                        <FiEye size={18} />
-                      </button>
-                      <button
-                        className="text-gray-400 hover:text-blue-600 transition-colors p-1.5 rounded-md hover:bg-blue-50"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          downloadReceipt(trx);
-                        }}
-                        title="Download Receipt"
-                      >
-                        <FiDownload size={18} />
-                      </button>
-                    </div>
+              {isTransactionsLoading ? (
+                <tr>
+                  <td colSpan={7} className="px-6 py-12 text-center">
+                    <Loader />
                   </td>
                 </tr>
-              ))}
+              ) : transactions.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="px-6 py-12 text-center text-gray-500">
+                    No transactions found
+                  </td>
+                </tr>
+              ) : (
+                transactions.map((trx) => (
+                  <tr
+                    key={trx.id}
+                    className="hover:bg-green-50/20 transition-colors duration-150 cursor-pointer group"
+                    onClick={() => handleRowClick(trx)}
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                      {trx.date}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">
+                      {trx.reference}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex flex-col">
+                        <div className="text-sm font-semibold text-gray-900">{trx.customer.name}</div>
+                        <div className="text-xs text-gray-500">{trx.customer.email}</div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2 text-sm text-gray-700">
+                        {trx.type === "Deposit" ? <FiArrowDownLeft className="text-green-500" /> : <FiArrowUpRight className="text-red-500" />}
+                        {trx.type}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap font-bold text-gray-900">
+                      ₦{trx.amount.toLocaleString()}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      {getStatusTag(trx.status)}
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleRowClick(trx);
+                          }}
+                          className="text-gray-400 hover:text-green-600 transition-colors p-1.5 rounded-md hover:bg-green-50"
+                          title="View Details"
+                        >
+                          <FiEye size={18} />
+                        </button>
+                        <button
+                          className="text-gray-400 hover:text-blue-600 transition-colors p-1.5 rounded-md hover:bg-blue-50"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            downloadReceipt(trx);
+                          }}
+                          title="Download Receipt"
+                        >
+                          <FiDownload size={18} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

@@ -302,17 +302,17 @@ const Topbar: React.FC<TopbarProps> = ({ onMenuClick, onLogout }) => {
             </div>
 
             {/* Right Navigation Items */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1 sm:space-x-3">
               {isVisible("mode") && (
-                <div className="flex items-center gap-3 select-none bg-white px-3 py-1.5 rounded-lg border border-gray-200">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-3 select-none bg-white px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg border border-gray-200">
+                  <div className="flex items-center gap-1 sm:gap-2">
                     {isLive ? (
-                      <FaServer className="text-green-600 text-base" />
+                      <FaServer className="text-green-600 text-sm sm:text-base" />
                     ) : (
-                      <FaCode className="text-gray-600 text-base" />
+                      <FaCode className="text-gray-600 text-sm sm:text-base" />
                     )}
                     <span
-                      className={`text-xs font-semibold uppercase tracking-wide transition-colors duration-300 ${isLive ? "text-green-600" : "text-gray-600"
+                      className={`text-[10px] sm:text-xs font-semibold uppercase tracking-wide transition-colors duration-300 ${isLive ? "text-green-600" : "text-gray-600"
                         }`}
                     >
                       {mode}
@@ -330,9 +330,16 @@ const Topbar: React.FC<TopbarProps> = ({ onMenuClick, onLogout }) => {
                     tabIndex={isSwitching ? -1 : 0}
                   >
                     <div
-                      className={`absolute w-3 h-3 rounded-full bg-white shadow-lg transform transition-transform duration-300 ease-in-out ${isLive ? "translate-x-4.5" : "translate-x-0.5"
-                        } ${isSwitching ? "animate-pulse" : ""}`}
-                    />
+                      className={`absolute w-3 h-3 rounded-full bg-white shadow-lg transform transition-transform duration-300 ease-in-out flex items-center justify-center ${isLive ? "translate-x-4.5" : "translate-x-0.5"
+                        }`}
+                    >
+                      {isSwitching && (
+                        <svg className="animate-spin h-2.5 w-2.5 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                      )}
+                    </div>
                   </div>
                 </div>
               )}
@@ -340,10 +347,10 @@ const Topbar: React.FC<TopbarProps> = ({ onMenuClick, onLogout }) => {
               {isVisible("help") && (
                 <Dropdown overlay={helpMenu} trigger={["click"]} placement="bottomRight">
                   <button
-                    className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                    className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition-colors"
                     aria-label="Help"
                   >
-                    <FiHelpCircle className="h-5 w-5 text-gray-600" />
+                    <FiHelpCircle className="h-4 w-4 sm:h-5 sm:w-5 text-gray-600" />
                   </button>
                 </Dropdown>
               )}
@@ -351,10 +358,10 @@ const Topbar: React.FC<TopbarProps> = ({ onMenuClick, onLogout }) => {
               {isVisible("settings") && (
                 <button
                   onClick={() => navigate("/settings")}
-                  className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                  className="p-1.5 sm:p-2 rounded-lg hover:bg-gray-100 transition-colors"
                   aria-label="Settings"
                 >
-                  <FiSettings className="h-5 w-5 text-gray-700" />
+                  <FiSettings className="h-4 w-4 sm:h-5 sm:w-5 text-gray-700" />
                 </button>
               )}
 
@@ -363,7 +370,7 @@ const Topbar: React.FC<TopbarProps> = ({ onMenuClick, onLogout }) => {
               {isVisible("profile") && (
                 <Dropdown overlay={profileMenu} trigger={["click"]} placement="bottomRight">
                   <button
-                    className="flex items-center gap-2 focus:outline-none p-1 rounded-full hover:bg-gray-100 transition-colors"
+                    className="flex items-center gap-1 sm:gap-2 focus:outline-none p-1 rounded-full hover:bg-gray-100 transition-colors"
                     aria-label="User menu"
                   >
                     {profilePic ? (
@@ -371,7 +378,7 @@ const Topbar: React.FC<TopbarProps> = ({ onMenuClick, onLogout }) => {
                         <img
                           src={profilePic}
                           alt="Profile"
-                          className="h-8 w-8 rounded-full border-2 border-gray-200 object-cover"
+                          className="h-7 w-7 sm:h-8 sm:w-8 rounded-full border-2 border-gray-200 object-cover"
                           onError={(e) => {
                             e.currentTarget.style.display = 'none';
                             if (e.currentTarget.nextElementSibling) {
@@ -379,16 +386,16 @@ const Topbar: React.FC<TopbarProps> = ({ onMenuClick, onLogout }) => {
                             }
                           }}
                         />
-                        <div className="h-8 w-8 rounded-full border-2 border-gray-200 bg-gray-200 flex items-center justify-center hidden">
-                          <FiUser className="h-4 w-4 text-gray-500" />
+                        <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full border-2 border-gray-200 bg-gray-200 flex items-center justify-center hidden">
+                          <FiUser className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
                         </div>
                       </>
                     ) : (
-                      <div className="h-8 w-8 rounded-full border-2 border-gray-200 bg-gray-200 flex items-center justify-center">
-                        <FiUser className="h-4 w-4 text-gray-500" />
+                      <div className="h-7 w-7 sm:h-8 sm:w-8 rounded-full border-2 border-gray-200 bg-gray-200 flex items-center justify-center">
+                        <FiUser className="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" />
                       </div>
                     )}
-                    <FiChevronDown className="h-4 w-4 text-gray-600" />
+                    <FiChevronDown className="h-3 w-3 sm:h-4 sm:w-4 text-gray-600" />
                   </button>
                 </Dropdown>
               )}

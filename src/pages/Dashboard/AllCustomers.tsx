@@ -6,14 +6,14 @@ import { FaFileInvoiceDollar, FaUsersSlash } from "react-icons/fa6";
 import { FiMoreVertical, FiRefreshCcw, FiX, FiPlus } from "react-icons/fi";
 import { HiUsers } from "react-icons/hi";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
-import { Button, Select, Space, Typography, message } from "antd";
+import { Button, Select, Space, message } from "antd";
 import FilterModal from "../../components/common/FilterModal";
 import AddCustomerModal from "../../components/Dashboard/AddCustomerModal";
 import { exportToCSV } from "../../Utils/exportUtils";
 import { useFetchCustomersQuery, useCreateCustomerMutation, useFetchCustomerQuery } from "../../store/api/customersApi";
 
 
-const { Title, Text } = Typography;
+// const { Title, Text } = Typography;
 
 interface Customer {
     id: string;
@@ -51,11 +51,11 @@ const StatCard = ({ title, value, icon, iconColor, trend }: { title: string, val
         <div className={`absolute right-[-10px] top-[-10px] opacity-10 ${iconColor}`}>
             {icon}
         </div>
-        <p className="text-gray-500 uppercase text-xs font-bold tracking-wider mb-1">{title}</p>
-        <h3 className="text-3xl font-bold text-gray-900">{value}</h3>
+        <p className="text-gray-500 text-xs font-bold tracking-wider mb-1">{title}</p>
+        <h3 className="text-3xl font-semibold text-gray-900">{value}</h3>
         {trend && (
             <div className="mt-2">
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${trend.startsWith('+') ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
+                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider ${trend.startsWith('+') ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
                     {trend} vs last month
                 </span>
             </div>
@@ -86,17 +86,39 @@ const CustomerTable = ({
     onNextPage,
     onPrevPage
 }: CustomerTableProps) => {
-    const getStatusColor = (status: Customer["status"]) => {
+    const getStatusStyles = (status: Customer["status"]) => {
         switch (status) {
             case "active":
-                return "bg-green-100 text-green-700 border border-green-200";
+                return "bg-green-100 text-green-700";
             case "inactive":
-                return "bg-orange-100 text-orange-700 border border-orange-200";
+                return "bg-orange-100 text-orange-700";
             case "blocked":
-                return "bg-red-100 text-red-700 border border-red-200";
+                return "bg-red-100 text-red-700";
             default:
-                return "bg-gray-100 text-gray-700 border border-gray-200";
+                return "bg-gray-100 text-gray-700";
         }
+    };
+
+    const getInitials = (name: string) => {
+        return name
+            .split(' ')
+            .map(n => n[0])
+            .join('')
+            .toUpperCase()
+            .substring(0, 2);
+    };
+
+    const avatarColors = [
+        'bg-green-800',
+        'bg-purple-600',
+        'bg-blue-600',
+        'bg-amber-600',
+        'bg-indigo-600'
+    ];
+
+    const getAvatarBg = (id: string) => {
+        const index = id.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+        return avatarColors[index % avatarColors.length];
     };
 
     return (
@@ -138,30 +160,30 @@ const CustomerTable = ({
             </div>
 
             <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-green-200/15">
+                <table className="min-w-full">
+                    <thead className="bg-[#F8FAF9]">
                         <tr>
-                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Customer Name
+                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                CUSTOMER NAME
                             </th>
-                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Email
+                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                EMAIL
                             </th>
-                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Phone
+                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                PHONE
                             </th>
-                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Status
+                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                STATUS
                             </th>
-                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Wallet Balance
+                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                WALLET BALANCE
                             </th>
-                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                                Action
+                            <th scope="col" className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                ACTION
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-100">
+                    <tbody className="bg-white divide-y divide-gray-100 border-t border-gray-100">
                         {isLoading ? (
                             <tr>
                                 <td colSpan={6} className="px-6 py-12 text-center">
@@ -183,48 +205,41 @@ const CustomerTable = ({
                             </tr>
                         ) : (
                             customers.map((customer) => (
-                                <tr key={customer.id} className="hover:bg-green-50/20 transition-colors duration-150 group">
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                <tr key={customer.id} className="hover:bg-gray-50/50 transition-colors duration-150">
+                                    <td className="px-6 py-5 whitespace-nowrap">
                                         <div className="flex items-center">
-                                            <div className="h-10 w-10 flex-shrink-0">
-                                                <img
-                                                    className="h-10 w-10 rounded-full object-cover border border-gray-200"
-                                                    src={`https://ui-avatars.com/api/?name=${customer.name}&background=random&color=fff`}
-                                                    alt={customer.name}
-                                                />
+                                            <div className={`h-10 w-10 flex-shrink-0 rounded-full flex items-center justify-center text-white text-sm font-bold ${getAvatarBg(customer.id)}`}>
+                                                {getInitials(customer.name)}
                                             </div>
                                             <div className="ml-4">
-                                                <div className="text-sm font-semibold text-gray-900">{customer.name}</div>
-                                                <div className="text-xs text-gray-500">ID: {customer.id}</div>
+                                                <div className="text-sm font-bold text-gray-900 leading-tight">{customer.name}</div>
+                                                <div className="text-[10px] text-gray-400 mt-0.5">ID: {customer.id}</div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm text-gray-600">{customer.email}</div>
+                                    <td className="px-6 py-5 whitespace-nowrap">
+                                        <div className="text-sm text-gray-400">{customer.email}</div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm text-gray-600">{customer.phone}</div>
+                                    <td className="px-6 py-5 whitespace-nowrap">
+                                        <div className="text-sm text-gray-400">{customer.phone}</div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(customer.status)}`}>
+                                    <td className="px-6 py-5 whitespace-nowrap">
+                                        <span className={`px-4 py-1 inline-flex text-xs leading-5 font-bold rounded-full ${getStatusStyles(customer.status)}`}>
                                             {customer.status.charAt(0).toUpperCase() + customer.status.slice(1)}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm font-medium text-gray-900">
+                                    <td className="px-6 py-5 whitespace-nowrap">
+                                        <div className="text-sm font-bold text-gray-900">
                                             ₦{customer.balance.toLocaleString()}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        <div className="flex items-center gap-3">
-                                            <button
-                                                onClick={() => onViewCustomer(customer)}
-                                                className="text-gray-800 hover:text-green-600 transition-colors p-1.5 rounded-md hover:bg-green-50 bg-gray-100"
-                                                title="View Details"
-                                            >
-                                                View Details
-                                            </button>
-                                        </div>
+                                    <td className="px-6 py-5 whitespace-nowrap">
+                                        <button
+                                            onClick={() => onViewCustomer(customer)}
+                                            className="text-gray-400 hover:text-gray-600 transition-colors px-4 py-2 rounded-lg bg-[#F3F4F6] text-sm font-semibold whitespace-nowrap"
+                                        >
+                                            View Details
+                                        </button>
                                     </td>
                                 </tr>
                             ))
@@ -336,7 +351,7 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                         <button onClick={onClose} className="p-2 -ml-2 hover:bg-gray-200 rounded-full transition-colors md:hidden">
                             <IoIosArrowBack />
                         </button>
-                        <h2 className="text-xl font-bold text-gray-900">Customer Details</h2>
+                        <h2 className="text-lg font-medium text-gray-900">Customer Details</h2>
                     </div>
                     <button onClick={onClose} className="text-gray-400 hover:text-gray-600 p-1 rounded-full hover:bg-gray-200 transition-colors">
                         <FiX size={24} />
@@ -355,7 +370,7 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                                 alt={displayCustomer.name}
                             />
                             <div>
-                                <h3 className="text-xl font-bold text-gray-900">{displayCustomer.name}</h3>
+                                <h3 className="text-xl font-medium text-gray-900">{displayCustomer.name}</h3>
                                 <p className="text-sm text-gray-500">Member since {displayCustomer.dateJoined}</p>
                                 <div className="flex items-center gap-2 mt-2">
                                     <span className={`px-2.5 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-700`}>
@@ -526,7 +541,7 @@ const AllCustomers = () => {
     const [page, setPage] = useState(1);
     const pageSize = 10;
 
-    const { data: customersData, isLoading, refetch } = useFetchCustomersQuery({ page, pageSize });
+    const { data: customersData, isLoading, isFetching, refetch } = useFetchCustomersQuery({ page, pageSize });
     const [createCustomer, { isLoading: isCreating }] = useCreateCustomerMutation();
 
     const handleAddCustomerSubmit = async (values: any) => {
@@ -580,17 +595,18 @@ const AllCustomers = () => {
     }));
 
     return (
-        <div className="px-6 py-6 space-y-8 min-h-screen bg-transparent">
+        <div className="px-6 space-y-8 min-h-screen bg-transparent">
             {/* Header */}
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <Title level={3} className="!mb-1">All Customers</Title>
-                    <Text type="secondary">Monitor and manage all your merchant transactions seamlessly.</Text>
+                    <h3 className="text-xl font-medium tracking-wide">All Customers</h3>
+                    <p className="text-sm text-gray-600">Monitor and manage all your merchant transactions seamlessly.</p>
                 </div>
                 <Space wrap>
                     <Button
-                        icon={<FiRefreshCcw />}
+                        icon={<FiRefreshCcw className={isFetching ? "animate-spin" : ""} />}
                         onClick={() => refetch()}
+                        loading={isLoading}
                     >
                         Refresh
                     </Button>
