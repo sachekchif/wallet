@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button, Typography, Space, Alert } from "antd";
+import { Button, Space, Alert } from "antd";
 import CustomOtpInput from "../CustomInput/OtpInput";
 import ResendTimer from "../Auth/ResendTimer";
 
-const { Text, Title } = Typography;
+// const { Text, Title } = Typography;
 
 interface OtpVerificationProps {
   email: string;
@@ -32,13 +32,13 @@ const OtpVerification = ({
   return (
     <div className="w-full ">
       <div className="text-center mb-10">
-        <Title level={2} className="!mb-2 !text-2xl !font-medium">
+        <h2 className="text-gray-800 text-3xl font-medium mb-1">
           Verification Code
-        </Title>
-        <Text type="secondary" className="text-lg">
+        </h2>
+        <p className="text-gray-500">
           We've sent a 4-digit security code to {" "}
           <span className="text-gray-900">{email}</span>
-        </Text>
+        </p>
         <div className="mt-1">
         </div>
       </div>

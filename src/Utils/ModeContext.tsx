@@ -1,7 +1,12 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { notification } from 'antd';
-import { useSwitchEnvironmentMutation } from '../store/api/configApi';
-import { useFetchProfileDetailsQuery } from '../store/api/profileApi';
+import { toast } from 'sonner';
+import { useDispatch } from 'react-redux';
+import { useSwitchEnvironmentMutation, configApi } from '../store/api/configApi';
+import { useFetchProfileDetailsQuery, profileApi } from '../store/api/profileApi';
+import { statsApi } from '../store/api/statsApi';
+import { transactionsApi } from '../store/api/transactionsApi';
+import { customersApi } from '../store/api/customersApi';
+import { authApi } from '../store/api/authApi';
 
 export type AppMode = 'Test' | 'Live';
 
@@ -56,7 +61,7 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
   defaultMode = 'Test',
   persistKey = 'appMode'
 }) => {
-  const [api, contextHolder] = notification.useNotification();
+  const dispatch = useDispatch();
   const [mode, setModeState] = useState<AppMode>(() => {
     // 1. First, check if there's a currentEnvironment from the authenticated user
     try {
@@ -65,7 +70,7 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
         const userData = JSON.parse(userStr);
         const env = userData?.data?.currentEnvironment || userData?.currentEnvironment;
         if (env) {
-          return env.toUpperCase() === 'TEST' ? 'Test' : 'Live';
+          return env === 'Test' || env === 'TEST' ? 'Test' : 'Live';
         }
       }
     } catch (error) {
@@ -102,15 +107,11 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
 
   const handleEnvSwitch = async (newMode: AppMode) => {
     try {
-      const response = await switchEnv({ envType: newMode.toUpperCase() }).unwrap();
+      const response = await switchEnv({ envType: newMode }).unwrap();
 
       // Check for application-level errors returned with HTTP 200 (e.g., code 96)
       if (response.statusCode === "96" || (response.statusCode !== "00" && response.statusCode !== undefined)) {
-        api.error({
-          message: 'Switch Failed',
-          description: response.statusMessage || `Failed to switch to ${newMode} mode`,
-          placement: 'topRight',
-        });
+        toast.error(response.statusMessage || `Failed to switch to ${newMode} mode`);
         return;
       }
 
@@ -122,17 +123,20 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
       if (userStr) {
         const userData = JSON.parse(userStr);
         if (userData.data) {
-          userData.data.currentEnvironment = newMode.toUpperCase();
+          userData.data.currentEnvironment = newMode;
         } else {
-          userData.currentEnvironment = newMode.toUpperCase();
+          userData.currentEnvironment = newMode;
         }
         sessionStorage.setItem("user", JSON.stringify(userData));
       }
 
-      api.success({
-        message: 'Environment Switched',
-        description: `Successfully switched to ${newMode} mode`,
-        placement: 'topRight',
+      toast.success(`Successfully switched to ${newMode} mode`, {
+        style: {
+          backgroundColor: newMode === 'Live' ? '#00A854' : '#7C847C',
+          color: '#ffffff',
+          borderRadius: '8px',
+          border: 'none'
+        }
       });
 
       // Dispatch custom event for consistency
@@ -140,12 +144,16 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
         detail: { mode: newMode }
       }));
 
+      // Reset all API states to force re-fetch for new environment
+      dispatch(authApi.util.resetApiState());
+      dispatch(statsApi.util.resetApiState());
+      dispatch(transactionsApi.util.resetApiState());
+      dispatch(customersApi.util.resetApiState());
+      dispatch(profileApi.util.resetApiState());
+      dispatch(configApi.util.resetApiState());
+
     } catch (error: any) {
-      api.error({
-        message: 'Switch Failed',
-        description: error.data?.statusMessage || `Failed to switch to ${newMode} mode`,
-        placement: 'topRight',
-      });
+      toast.error(error.data?.statusMessage || `Failed to switch to ${newMode} mode`);
       throw error;
     }
   };
@@ -238,7 +246,6 @@ export const ModeProvider: React.FC<ModeProviderProps> = ({
 
   return (
     <ModeContext.Provider value={value}>
-      {contextHolder}
       {children}
     </ModeContext.Provider>
   );

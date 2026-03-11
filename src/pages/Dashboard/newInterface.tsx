@@ -8,7 +8,100 @@ import { FiArrowDown, FiArrowUp, FiRefreshCcw } from "react-icons/fi";
 import { useGetDashboardStatsQuery } from "../../store/api/statsApi";
 import { useGetTransactionsQuery } from "../../store/api/transactionsApi";
 import { useFetchProfileDetailsQuery } from "../../store/api/profileApi";
-import Loader from "../../components/Loader";
+
+
+// Base pulsing animation component
+const SkeletonPulse = ({ className }: { className: string }) => (
+  <div className={`animate-pulse bg-gray-200 rounded ${className}`}></div>
+);
+
+const AccountCardSkeleton = () => (
+  <div className="bg-white border border-gray-200 shadow-xs rounded-xl px-4 py-5 flex flex-col gap-5 h-full">
+    <div className="flex flex-col gap-2">
+      <SkeletonPulse className="h-3 w-24" />
+      <SkeletonPulse className="h-8 w-40" />
+      <SkeletonPulse className="h-3 w-32 mt-2" />
+    </div>
+    <div className="mt-auto pt-4 flex flex-col gap-2">
+      <SkeletonPulse className="h-3 w-20" />
+      <SkeletonPulse className="h-4 w-32" />
+    </div>
+  </div>
+);
+
+const FlowCardSkeleton = () => (
+  <div className="bg-white border border-gray-200 shadow-xs rounded-lg px-4 py-4 flex flex-col justify-between h-full">
+    <div className="flex justify-between items-start">
+      <SkeletonPulse className="h-5 w-32" />
+      <SkeletonPulse className="h-8 w-24" />
+    </div>
+    <div className="mt-8">
+      <SkeletonPulse className="h-10 w-24" />
+      <SkeletonPulse className="h-4 w-40 mt-2" />
+    </div>
+  </div>
+);
+
+const CustomersCardSkeleton = () => (
+  <div className="bg-white border border-gray-200 shadow-xs rounded-lg p-4 flex flex-col gap-4 h-full">
+    <div className="flex items-center gap-2">
+      <SkeletonPulse className="h-5 w-5 rounded-full" />
+      <SkeletonPulse className="h-4 w-24" />
+    </div>
+    <div className="space-y-4">
+      <div>
+        <SkeletonPulse className="h-8 w-20" />
+        <SkeletonPulse className="h-3 w-28 mt-2" />
+      </div>
+      <div className="pt-3 border-t border-gray-100">
+        <SkeletonPulse className="h-4 w-12" />
+        <SkeletonPulse className="h-3 w-20 mt-1" />
+      </div>
+    </div>
+  </div>
+);
+
+const TransactionTableSkeleton = ({ title }: { title: string }) => (
+  <div className="bg-white rounded-sm border border-gray-200 overflow-hidden">
+    <div className="flex justify-between items-center px-4 py-3 border-b border-gray-200">
+      <h3 className="text-md font-medium text-gray-900">{title}</h3>
+      <SkeletonPulse className="h-4 w-12" />
+    </div>
+    <div className="p-3 space-y-4">
+      {[1, 2, 3].map(i => (
+        <div key={i} className="flex justify-between items-center py-1">
+          <div className="flex items-center gap-3">
+            <SkeletonPulse className="h-10 w-10 rounded-full" />
+            <div className="space-y-2">
+              <SkeletonPulse className="h-4 w-32" />
+              <SkeletonPulse className="h-3 w-20" />
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <SkeletonPulse className="h-5 w-24" />
+            <SkeletonPulse className="h-8 w-8" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
+const RecentTransactionsTableSkeleton = () => (
+  <div className="bg-white rounded-lg border border-gray-200 overflow-hidden shadow-sm">
+    <div className="p-5 border-b border-gray-100 flex justify-between items-center">
+      <SkeletonPulse className="h-6 w-40" />
+      <SkeletonPulse className="h-4 w-16" />
+    </div>
+    <div className="p-5 space-y-4">
+      {[1, 2, 3, 4, 5].map(i => (
+        <div key={i} className="flex justify-between items-center py-2">
+          <SkeletonPulse className="h-10 w-full" />
+        </div>
+      ))}
+    </div>
+  </div>
+);
 
 interface AccountCardProps {
   type: string;
@@ -517,9 +610,7 @@ const WalletOverview = () => {
   const { data: transactionsData, isLoading: isTransactionsLoading, error: transactionsError, refetch: refetchTransactions } = useGetTransactionsQuery();
   const { data: profileResponse, isLoading: isProfileLoading, refetch: refetchProfile } = useFetchProfileDetailsQuery();
 
-  if (isStatsLoading || isTransactionsLoading || isProfileLoading) {
-    return <Loader />;
-  }
+  const isLoading = isStatsLoading || isTransactionsLoading || isProfileLoading;
 
   if (statsError || transactionsError) {
     return (
@@ -603,7 +694,11 @@ const WalletOverview = () => {
       <div>
 
         <div className="flex justify-between items-center mb-3">
-          <h1 className="text-xl font-medium text-gray-900">Welcome, {userName}</h1>
+          {isLoading ? (
+            <SkeletonPulse className="h-7 w-48 sm:w-64" />
+          ) : (
+            <h1 className="text-md sm:text-xl font-normal sm:font-medium text-gray-900">Welcome, {userName}</h1>
+          )}
           <button
             onClick={handleRefresh}
             className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-lg border border-gray-200 transition-colors"
@@ -615,38 +710,61 @@ const WalletOverview = () => {
 
         {/* Top Cards Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <AccountCard
-            type="Main Account"
-            number={dashboardStats?.accountNumber || "N/A"}
-            balance={dashboardStats?.collectionsAccountBalance?.available_balance || 0}
-            bookBalance={dashboardStats?.collectionsAccountBalance?.current_balance || 0}
-            allAccounts={sampleAccounts}
-          />
+          {isLoading ? (
+            <>
+              <AccountCardSkeleton />
+              <FlowCardSkeleton />
+              <CustomersCardSkeleton />
+            </>
+          ) : (
+            <>
+              <AccountCard
+                type="Main Account"
+                number={dashboardStats?.accountNumber || "N/A"}
+                balance={dashboardStats?.collectionsAccountBalance?.available_balance || 0}
+                bookBalance={dashboardStats?.collectionsAccountBalance?.current_balance || 0}
+                allAccounts={sampleAccounts}
+              />
 
-          <FlowCard
-            inflowCount={dashboardStats?.totalInflowToday?.total_inflow_today || 0}
-            outflowCount={dashboardStats?.totalOutflowToday?.total_outflow_today || 0}
-          />
-          <CustomersCard stats={customerStats} />
+              <FlowCard
+                inflowCount={dashboardStats?.totalInflowToday?.total_inflow_today || 0}
+                outflowCount={dashboardStats?.totalOutflowToday?.total_outflow_today || 0}
+              />
+              <CustomersCard stats={customerStats} />
+            </>
+          )}
         </div>
       </div>
 
       {/* Pending and Failed Transactions Tables */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <TransactionTable
-          title="Pending Transactions"
-          type="pending"
-          transactions={pendingTransactions}
-        />
-        <TransactionTable
-          title="Failed Transactions"
-          type="failed"
-          transactions={failedTransactions}
-        />
+        {isLoading ? (
+          <>
+            <TransactionTableSkeleton title="Pending Transactions" />
+            <TransactionTableSkeleton title="Failed Transactions" />
+          </>
+        ) : (
+          <>
+            <TransactionTable
+              title="Pending Transactions"
+              type="pending"
+              transactions={pendingTransactions}
+            />
+            <TransactionTable
+              title="Failed Transactions"
+              type="failed"
+              transactions={failedTransactions}
+            />
+          </>
+        )}
       </div>
 
       {/* Recent Transactions Table */}
-      <RecentTransactionsTable transactions={recentTransactions} />
+      {isLoading ? (
+        <RecentTransactionsTableSkeleton />
+      ) : (
+        <RecentTransactionsTable transactions={recentTransactions} />
+      )}
     </div>
   );
 };

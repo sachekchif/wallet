@@ -42,11 +42,11 @@ export const useAccountSettings = () => {
       const { data } = orgData;
       setBusinessInfo(prev => ({
         ...prev,
-        businessName: data.name || '',
+        businessName: data.business_Name || data.name || prev.businessName,
         email: data.email || prev.email,
-        phone: data.phone || prev.phone,
+        phone: data.phone_number || data.phone || prev.phone,
         address: data.address || prev.address,
-        taxId: data.taxId || prev.taxId,
+        taxId: data.tin_Number || data.taxId || prev.taxId,
       }));
     }
   }, [orgData]);
