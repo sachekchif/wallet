@@ -1,17 +1,22 @@
 export interface OrganizationDetails {
-    id: string;
-    name: string;
+    id?: string;
+    name?: string;
     business_Name?: string;
-    email: string;
-    phone: string;
+    email?: string;
+    phone?: string;
     phone_number?: string;
-    address: string;
-    taxId: string;
+    address?: string;
+    taxId?: string;
     tin_Number?: string;
     rc_Number?: string;
-    status: string;
+    status?: string;
     date_time_created?: string;
-    tier?: number;
+    webhook: string;
+    bearer_Token: string;
+    secret_Key: string;
+    inflowEvent: boolean;
+    outflowEvent: boolean;
+    associated_id: string | null;
 }
 
 export interface OrganizationDetailsResponse {

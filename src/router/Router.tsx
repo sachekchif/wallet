@@ -260,7 +260,8 @@ export const routeConfig = [
           icon: <FiFileText className="text-lg" />,
           activeIcon: <FiFileText className="text-lg" />,
           section: 'main'
-        }
+        },
+        hideFromSidebar: true
       },
       {
         path: '/settings',

@@ -16,7 +16,14 @@ export const configApi = createApi({
                 body,
             }),
         }),
+        updateOrganizationDetails: builder.mutation<any, { webhook: string; inflowEvent: boolean; outflowEvent: boolean }>({
+            query: (body) => ({
+                url: 'Config/update-organization-details',
+                method: 'POST',
+                body,
+            }),
+        }),
     }),
 });
 
-export const { useFetchOrganizationDetailsQuery, useSwitchEnvironmentMutation } = configApi;
+export const { useFetchOrganizationDetailsQuery, useSwitchEnvironmentMutation, useUpdateOrganizationDetailsMutation } = configApi;

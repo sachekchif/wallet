@@ -3,8 +3,6 @@ import { Select } from "antd";
 import {
   FaArrowTrendDown,
   FaArrowTrendUp,
-  FaArrowRight,
-  FaArrowUp,
 } from "react-icons/fa6";
 import {
   BarChart,
@@ -16,28 +14,6 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-
-// Type definitions
-interface TransactionDataItem {
-  type: "successful" | "pending" | "failed";
-  value: number;
-  color: string;
-}
-
-interface RecentTransaction {
-  id: number;
-  name: string;
-  amount: string;
-  type: "successful" | "pending" | "failed";
-  date: string;
-}
-
-interface RecentCustomer {
-  id: number;
-  name: string;
-  accountNum: string;
-  email: string;
-}
 
 interface PercentageChange {
   value: string;
@@ -136,134 +112,6 @@ const Dashboard = () => {
     change: item.change,
   }));
 
-  const transactionData: TransactionDataItem[] = [
-    { type: "successful", value: 65, color: "bg-green-600" },
-    { type: "pending", value: 20, color: "bg-amber-500" },
-    { type: "failed", value: 15, color: "bg-red-500" },
-  ];
-
-  const recentTransactions: RecentTransaction[] = [
-    {
-      id: 1,
-      name: "Netflix Subscription",
-      amount: "-15.99",
-      type: "successful",
-      date: "2 hours ago",
-    },
-    {
-      id: 2,
-      name: "Salary Deposit",
-      amount: "+3500.00",
-      type: "successful",
-      date: "1 day ago",
-    },
-    {
-      id: 3,
-      name: "Amazon Purchase",
-      amount: "-89.50",
-      type: "pending",
-      date: "2 days ago",
-    },
-    {
-      id: 4,
-      name: "Transfer to John",
-      amount: "-200.00",
-      type: "failed",
-      date: "3 days ago",
-    },
-  ];
-
-  // Additional mock data for pending and failed transactions
-  const pendingTransactions: RecentTransaction[] = [
-    {
-      id: 5,
-      name: "Grocery Purchase",
-      amount: "-45.67",
-      type: "pending",
-      date: "4 hours ago",
-    },
-    {
-      id: 6,
-      name: "Utility Bill",
-      amount: "-120.00",
-      type: "pending",
-      date: "1 day ago",
-    },
-    {
-      id: 7,
-      name: "Online Order",
-      amount: "-75.30",
-      type: "pending",
-      date: "2 days ago",
-    },
-    {
-      id: 8,
-      name: "Online Order",
-      amount: "-75.30",
-      type: "pending",
-      date: "2 days ago",
-    },
-  ];
-
-  const failedTransactions: RecentTransaction[] = [
-    {
-      id: 9,
-      name: "Bank Transfer",
-      amount: "-500.00",
-      type: "failed",
-      date: "5 hours ago",
-    },
-    {
-      id: 10,
-      name: "Subscription Renewal",
-      amount: "-29.99",
-      type: "failed",
-      date: "2 days ago",
-    },
-    {
-      id: 11,
-      name: "International Payment",
-      amount: "-150.00",
-      type: "failed",
-      date: "3 days ago",
-    },
-    {
-      id: 12,
-      name: "International Payment",
-      amount: "-150.00",
-      type: "failed",
-      date: "3 days ago",
-    },
-  ];
-
-  const recentCustomers: RecentCustomer[] = [
-    {
-      id: 1,
-      name: "John Doe",
-      accountNum: "123456789",
-      email: "john@example.com",
-    },
-    {
-      id: 2,
-      name: "Jane Smith",
-      accountNum: "987654321",
-      email: "jane@example.com",
-    },
-    {
-      id: 3,
-      name: "Alice Johnson",
-      accountNum: "456789123",
-      email: "alice@example.com",
-    },
-    {
-      id: 4,
-      name: "Bob Brown",
-      accountNum: "789123456",
-      email: "bob@example.com",
-    },
-  ];
-
-  // Mock percentage change data based on filters
   const getPercentageChange = (): PercentageChange => {
     return {
       value: "12.5%",
@@ -380,141 +228,7 @@ const Dashboard = () => {
     );
   };
 
-  // Format transaction amount with proper styling
-  const formatTransactionAmount = (
-    amount: string,
-    type: "successful" | "pending" | "failed"
-  ): JSX.Element => {
-    const isPositive = amount.startsWith("+");
-    const cleanedAmount = amount.replace("+", "").replace("-", "");
-    const parts = cleanedAmount.split(".");
-    const dollars = parts[0];
-    const cents = parts[1] || "00";
-    const dollarsWithComma = parseInt(dollars, 10).toLocaleString("en-US");
-
-    const amountColor =
-      type === "successful"
-        ? isPositive
-          ? "text-green-600"
-          : "text-gray-900"
-        : type === "pending"
-          ? "text-amber-600"
-          : "text-red-600";
-
-    return (
-      <span className={`font-semibold ${amountColor}`}>
-        {isPositive ? "+" : "-"}
-        <span className="text-xs">$</span>
-        <span className="text-md">{dollarsWithComma}</span>
-        <span className="text-xs">.{cents}</span>
-      </span>
-    );
-  };
-
-  const getTypeColor = (type: "successful" | "pending" | "failed"): string => {
-    switch (type) {
-      case "successful":
-        return "text-green-600 bg-green-100 border border-green-200";
-      case "pending":
-        return "text-amber-600 bg-amber-50 border border-amber-200";
-      case "failed":
-        return "text-red-600 bg-red-50 border border-red-200";
-      default:
-        return "text-gray-600 bg-gray-50";
-    }
-  };
-
-  const getViewAllButtonColor = (): string => {
-    return "bg-green-500";
-  };
-
-  const getEscalateButtonColor = (type: "pending" | "failed"): string => {
-    switch (type) {
-      case "pending":
-        return "bg-amber-500";
-      case "failed":
-        return "bg-red-500";
-      default:
-        return "bg-blue-500";
-    }
-  };
-
-  // Render transaction list with escalate button
-  const renderTransactionList = (
-    transactions: RecentTransaction[],
-    title: string,
-    type: "pending" | "failed"
-  ) => (
-    <div className="bg-white rounded-lg shadow-sm p-4 overflow-hidden">
-      <div className="flex justify-between items-center mb-3">
-        <h3 className="text-md font-semibold text-gray-900">{title}</h3>
-        <button className="relative overflow-hidden text-green-500 hover:text-green-600 font-semibold underline text-sm px-3 py-1 rounded">
-          <span className="relative z-10">View All</span>
-          <div
-            className={`absolute inset-0 ${getViewAllButtonColor()} w-0 group-hover:w-full transition-all duration-300 ease-out`}
-          ></div>
-        </button>
-      </div>
-      <div className="space-y-0">
-        {transactions.map((transaction, index) => (
-          <div key={transaction.id}>
-            <div className="flex justify-between items-center py-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
-              <div className="flex items-center gap-3">
-                <div>
-                  <div className="font-medium text-sm text-gray-900">
-                    {transaction.name}
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    {transaction.date}
-                  </div>
-                </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <div className="text-right">
-                  <div>
-                    {formatTransactionAmount(
-                      transaction.amount,
-                      transaction.type
-                    )}
-                  </div>
-                </div>
-                <div className="relative group inline-block">
-                  <button className="relative overflow-hidden border border-gray-300 text-gray-600 hover:text-white text-xs p-1 rounded-md flex items-center justify-center w-8 h-8 hover:shadow-md transition-shadow duration-200">
-                    <span className="flex items-center justify-center z-10">
-                      <FaArrowUp className="w-4 h-4" />
-                    </span>
-                    <div
-                      className={`absolute inset-0 ${getEscalateButtonColor(
-                        type
-                      )} w-0 group-hover:w-full transition-all duration-300 ease-out`}
-                    ></div>
-                    <div
-                      className={`absolute inset-0  opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-out`}
-                    ></div>
-                  </button>
-                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-3 py-1 bg-gray-800 text-white text-xs font-medium rounded-md shadow-lg hidden group-hover:block whitespace-nowrap">
-                    Escalate
-                  </span>
-                </div>
-              </div>
-            </div>
-            {index < transactions.length - 1 && (
-              <div className="border-t border-gray-200"></div>
-            )}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  // Get initials from name
-  const getInitials = (name: string): string => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase();
-  };
+  // Format currency with large amount and small decimals
 
   return (
     <div className="min-h-screen flex flex-col gap-6">
@@ -710,131 +424,27 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Right Section - 30% */}
+        {/* Right Section - 30% - Commented out as requested */}
+        {/*
         <div className="w-[30%]">
           <h3 className="text-xl font-bold text-gray-900 my-2">
             Transactions Overview
           </h3>
-          <div className="flex flex-col justify-between bg-white rounded-lg shadow-sm pt-4">
-            {/* Pie Chart Section */}
-            <div className="mb-4 pt-4 px-5">
-              {/* Pie Chart Visualization */}
-              <div className="flex items-center justify-center mb-6">
-                <div
-                  className="relative w-40 h-40 rounded-full"
-                  style={{
-                    background: `conic-gradient(
-                      green 0% ${transactionData[0].value}%,
-                      orange ${transactionData[0].value}% ${transactionData[0].value + transactionData[1].value
-                      }%,
-                      red ${transactionData[0].value + transactionData[1].value
-                      }% 100%
-                    )`,
-                  }}
-                >
-                  <div className="absolute inset-4 bg-white rounded-full"></div>
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-gray-900">
-                        100%
-                      </div>
-                      <div className="text-xs text-gray-500">Total</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Legends */}
-              <div className="space-y-1">
-                {transactionData.map((item, index) => (
-                  <div
-                    key={index}
-                    className="flex items-center justify-between py-1 hover:bg-gray-50 rounded-lg"
-                  >
-                    <div className="flex items-center">
-                      <div
-                        className={`w-2 h-2 rounded-full ${item.color} mr-3`}
-                      ></div>
-                      <span className="text-xs font-medium text-gray-700 capitalize">
-                        {item.type}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`text-xs px-2 py-0.5 rounded-full ${getTypeColor(
-                          item.type
-                        )}`}
-                      >
-                        {item.value}%
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="border-t border-gray-200 mb-4"></div>
-
-            {/* Recent Transactions */}
-            <div className="h-full px-5">
-              <div className="flex justify-between items-center mb-2">
-                <h3 className="text-md font-semibold text-gray-900 ">
-                  Recents
-                </h3>
-                <button className="relative overflow-hidden border border-gray-400 text-gray-700 text-sm px-3 py-1 rounded group hover:text-white">
-                  <span className="relative z-10 ">View All</span>
-                  <div
-                    className={`absolute inset-0 ${getViewAllButtonColor()} w-0 group-hover:w-full transition-all duration-300 ease-out`}
-                  ></div>
-                </button>
-              </div>
-              <div className="space-y-0">
-                {recentTransactions.map((transaction, index) => (
-                  <div key={transaction.id}>
-                    <div className="flex justify-between items-start py-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
-                      <div className="flex items-center gap-3">
-                        <div>
-                          <div className="font-medium text-sm text-gray-900">
-                            {transaction.name}
-                          </div>
-                          <div
-                            className={`text-xs w-fit mt-0.5 px-2 py-0.5 rounded-full capitalize ${getTypeColor(
-                              transaction.type
-                            )}`}
-                          >
-                            {transaction.type}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="">
-                          {formatTransactionAmount(
-                            transaction.amount,
-                            transaction.type
-                          )}
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          {transaction.date}
-                        </div>
-                      </div>
-                    </div>
-                    {/* Divider line - don't show after last item */}
-                    {index < recentTransactions.length - 1 && (
-                      <div className="border-t border-gray-200"></div>
-                    )}
-                  </div>
-                ))}
-              </div>
+          <div className="bg-white rounded-lg shadow-sm pt-4 px-4 h-full overflow-y-auto">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-md font-semibold text-gray-900">
+                Recent Transactions
+              </h3>
             </div>
           </div>
         </div>
+        */}
       </div>
 
-      {/* New Bottom Sections */}
+      {/* New Bottom Sections - Commented out as requested */}
+      {/*
       <div className="flex gap-6">
-        {/* New Left Section - 70%, divided into two */}
         <div className="w-[70%] flex gap-6">
-          {/* Recent Pending Transactions */}
           <div className="w-1/2">
             {renderTransactionList(
               pendingTransactions,
@@ -843,7 +453,6 @@ const Dashboard = () => {
             )}
           </div>
 
-          {/* Recent Failed Transactions */}
           <div className="w-1/2">
             {renderTransactionList(
               failedTransactions,
@@ -853,7 +462,6 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* New Right Section - 30%, Recent Customers */}
         <div className="w-[30%]">
           <div className="bg-white rounded-lg shadow-sm pt-4 px-4 h-full overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
@@ -861,41 +469,10 @@ const Dashboard = () => {
                 Recent Customers
               </h3>
             </div>
-            <div className="space-y-0">
-              {recentCustomers.map((customer, index) => (
-                <div key={customer.id}>
-                  <div className="flex justify-between items-center py-3 hover:bg-gray-50 rounded-lg transition-colors duration-200">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-green-700 flex items-center justify-center text-white font-medium">
-                        {getInitials(customer.name)}
-                      </div>
-                      <div className="flex flex-col">
-                        <div className="font-medium text-sm text-gray-900">
-                          {customer.name}
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          Account: {customer.accountNum}
-                        </div>
-                      </div>
-                    </div>
-                    <button className="relative overflow-hidden border border-gray-400 text-gray-700 rounded p-1 group">
-                      <span className="relative z-10">
-                        <FaArrowRight />
-                      </span>
-                      <div
-                        className={`absolute inset-0 bg-green-500 w-0 group-hover:w-full transition-all duration-300 ease-out`}
-                      ></div>
-                    </button>
-                  </div>
-                  {index < recentCustomers.length - 1 && (
-                    <div className="border-t border-gray-200"></div>
-                  )}
-                </div>
-              ))}
-            </div>
           </div>
         </div>
       </div>
+      */}
     </div>
   );
 };

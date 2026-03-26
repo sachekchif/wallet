@@ -30,9 +30,14 @@ const KYCOnboardingPage = () => {
 
     const [updateKycInfo] = useUpdateKycInfoMutation();
 
+    const stepFields = [
+        ['businessTypeId', 'industryId', 'industryCategoryId', 'projectedAnnualVolume', 'staffSize', 'tin', 'business_domain', 'business_description'],
+        ['phone', 'email', 'business_address', 'settlement_account']
+    ];
+
     const handleNext = async () => {
         try {
-            await form.validateFields();
+            await form.validateFields(stepFields[currentStep]);
             setCurrentStep(currentStep + 1);
         } catch (error) {
             // Validation failed
