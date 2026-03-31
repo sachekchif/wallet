@@ -69,6 +69,15 @@ const OnboardingPage = () => {
         }
     }, [step, onboardingData]);
 
+    const handleBackToStart = () => {
+        sessionStorage.removeItem("onboarding_progress");
+        setOnboardingData({
+            organizationName: "",
+            email: "",
+        });
+        setStep('start');
+    };
+
     const handleStartSubmit = async (data: { organizationName: string; email: string }) => {
         try {
             const response = await register(data).unwrap();
@@ -266,7 +275,7 @@ const OnboardingPage = () => {
                                         email={onboardingData.email}
                                         onVerify={handleOtpVerify}
                                         loading={isVerifyingOtp}
-                                        onBack={() => setStep('start')}
+                                        onBack={handleBackToStart}
                                     />
                                 </motion.div>
                             )}
@@ -282,7 +291,7 @@ const OnboardingPage = () => {
                                     <AccountDetailsForm
                                         onSubmit={handleDetailsSubmit}
                                         loading={isFinalizing}
-                                        onBack={() => setStep('start')}
+                                        onBack={handleBackToStart}
                                     />
                                 </motion.div>
                             )}

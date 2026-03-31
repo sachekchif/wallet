@@ -80,7 +80,7 @@ const SuccessStep = () => {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3 }}
             >
-                <h1 className="text-4xl font-semibold text-[#01491d] mb-4">
+                <h1 className="text-3xl font-medium text-[#01491d] mb-4">
                     Onboarding Successful!
                 </h1>
 

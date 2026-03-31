@@ -67,7 +67,7 @@ const AppLayout: React.FC = () => {
       {isTest && (
         <div className="bg-amber-100/80 backdrop-blur-sm border-b border-amber-200 px-4 py-1.5 flex items-center justify-center gap-2 z-50">
           <span className="text-amber-800 text-xs font-semibold tracking-wide uppercase">
-            Test Data
+            Test Environment
           </span>
           <span className="text-amber-700/80 text-xs ml-1 hidden sm:inline">
             - Your dashboard is currently using the test environment.
