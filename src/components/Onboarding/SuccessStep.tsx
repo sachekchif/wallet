@@ -85,7 +85,7 @@ const SuccessStep = () => {
                 </h1>
 
                 <p className="text-gray-500 text-lg mb-10 max-w-sm mx-auto leading-relaxed">
-                    Welcome to the Sunmec developer ecosystem. Your account is ready for action.
+                    Welcome to the Sunwallet ecosystem. Your account is ready for action.
                 </p>
 
                 <Button
