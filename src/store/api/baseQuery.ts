@@ -2,7 +2,7 @@ import { fetchBaseQuery, BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@re
 import { showSessionExpired } from '../slices/uiSlice';
 
 const rawBaseQuery = fetchBaseQuery({
-    baseUrl: 'https://openapi.suntrustng.com/trustwallet-admin/api/v1/',
+    baseUrl: 'https://twallet-md-api.suntrustng.com/trustwallet-admin/api/v1/',
     prepareHeaders: (headers) => {
         const userStr = sessionStorage.getItem("user");
         if (userStr) {

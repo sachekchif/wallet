@@ -110,13 +110,13 @@ const ForgotPasswordPage = () => {
                             <img
                                 src={logo}
                                 alt="Company Logo"
-                                className="w-16 h-16 object-contain bg-none"
+                                className="w-20 h-20 object-contain bg-none"
                             />
                         </div>
 
                         <div className="w-full">
                             <div className="text-center w-full mb-8">
-                                <h2 className="text-gray-800 text-3xl font-bold mb-1">
+                                <h2 className="text-gray-800 text-3xl font-medium mb-1">
                                     Forgot Password
                                 </h2>
                                 <p className="text-gray-500">

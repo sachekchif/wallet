@@ -170,7 +170,7 @@ const VerifyOtpPage = () => {
                             <img
                                 src={logo}
                                 alt="Company Logo"
-                                className="w-16 h-16 object-contain bg-none"
+                                className="w-20 h-20 object-contain bg-none"
                             />
                         </div>
 

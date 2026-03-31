@@ -8,7 +8,7 @@ interface LoaderProps {
 const Loader: React.FC<LoaderProps> = ({ size = 'md' }) => {
   const sizeClasses = {
     sm: 'w-12 h-12',
-    md: 'w-16 h-16',
+    md: 'w-20 h-20',
     lg: 'w-24 h-24',
   };
 
