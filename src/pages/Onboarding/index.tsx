@@ -282,6 +282,7 @@ const OnboardingPage = () => {
                                     <AccountDetailsForm
                                         onSubmit={handleDetailsSubmit}
                                         loading={isFinalizing}
+                                        onBack={() => setStep('start')}
                                     />
                                 </motion.div>
                             )}

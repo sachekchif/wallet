@@ -1,16 +1,17 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Button, Row, Col, Popover, Grid } from "antd";
-import { UserOutlined, LockOutlined, CheckCircleFilled, CloseCircleFilled } from "@ant-design/icons";
+import { UserOutlined, LockOutlined, CheckCircleFilled, CloseCircleFilled, ArrowLeftOutlined } from "@ant-design/icons";
 import { InputField } from "../CustomInput/InputField";
 import PasswordStrengthIndicator from "./PasswordStrengthIndicator";
 
 interface AccountDetailsFormProps {
     onSubmit: (data: any) => void;
     loading: boolean;
+    onBack?: () => void;
 }
 
-const AccountDetailsForm = ({ onSubmit, loading }: AccountDetailsFormProps) => {
+const AccountDetailsForm = ({ onSubmit, loading, onBack }: AccountDetailsFormProps) => {
     const screens = Grid.useBreakpoint();
     const [isPasswordValid, setIsPasswordValid] = useState(false);
     const {
@@ -35,6 +36,18 @@ const AccountDetailsForm = ({ onSubmit, loading }: AccountDetailsFormProps) => {
     return (
         <div className="w-full">
             <div className="text-center mb-8">
+                {onBack && (
+                    <button
+                        onClick={(e) => {
+                            e.preventDefault();
+                            onBack();
+                        }}
+                        className="flex items-center text-gray-500 hover:text-green-700 transition-colors mt-6 group"
+                    >
+                        <ArrowLeftOutlined className="mr-2 group-hover:-translate-x-1 transition-transform" />
+                        Back
+                    </button>
+                )}
                 <h2 className="text-gray-800 text-3xl font-medium mb-1">
                     Complete Your Profile
                 </h2>
