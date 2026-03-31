@@ -103,19 +103,33 @@ const OnboardingPage = () => {
     const handleOtpVerify = async (otp: string) => {
         try {
             const response = await validateOtp({ email: onboardingData.email, otp }).unwrap();
-            setOnboardingData(prev => ({
-                ...prev,
-                continuationId: response.data.continuationId
-            }));
-            setStep('details');
-            api.success({
-                message: "Email Verified",
-                description: "Please complete your account details.",
-            });
+
+            if (response.statusCode === "00") {
+                setOnboardingData(prev => ({
+                    ...prev,
+                    continuationId: response.data.continuationId
+                }));
+                setStep('details');
+                api.success({
+                    message: "Email Verified",
+                    description: "Please complete your account details.",
+                });
+            } else {
+                api.error({
+                    message: "Verification Failed",
+                    description: response.statusMessage || "The OTP entered is incorrect.",
+                    placement: "topRight",
+                });
+            }
         } catch (error: any) {
+            const errorMessage = error?.status === 'FETCH_ERROR' 
+                ? "Network error: Unable to connect to server. Please check your internet connection."
+                : (error.data?.statusMessage || "The OTP entered is incorrect.");
+                
             api.error({
                 message: "Verification Failed",
-                description: error.data?.statusMessage || "The OTP entered is incorrect.",
+                description: errorMessage,
+                placement: "topRight",
             });
         }
     };

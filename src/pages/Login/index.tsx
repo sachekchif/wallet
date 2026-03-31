@@ -90,7 +90,10 @@ const LoginPage = () => {
       navigate("/");
     } catch (error: any) {
       // Handles actual HTTP errors or format failures
-      const errorMessage = error?.data?.statusMessage || error?.message || "Invalid credentials";
+      const errorMessage = error?.status === 'FETCH_ERROR' 
+        ? "Network error: Unable to connect to server. Please check your internet connection."
+        : (error?.data?.statusMessage || error?.message || "Invalid credentials");
+
       api.error({
         message: "Login Failed",
         description: errorMessage,

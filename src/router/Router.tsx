@@ -53,6 +53,7 @@ const OnboardingPage = preloadComponent(() => import('../pages/Onboarding'));
 const KYCOnboardingPage = preloadComponent(() => import('../pages/KYCOnboarding'));
 const TransactionDetails = preloadComponent(() => import('../pages/Transactions/TransactionDetails'));
 const NotFoundPage = preloadComponent(() => import('../pages/NotFoundPage'));
+const ErrorPage = lazy(() => import('../pages/ErrorPage'));
 
 export const routeConfig = [
   {
@@ -60,6 +61,11 @@ export const routeConfig = [
     element: (
       <Suspense fallback={<Loader />}>
         <LoginPage.LazyComponent />
+      </Suspense>
+    ),
+    errorElement: (
+      <Suspense fallback={<Loader />}>
+        <ErrorPage />
       </Suspense>
     ),
     hideFromSidebar: true

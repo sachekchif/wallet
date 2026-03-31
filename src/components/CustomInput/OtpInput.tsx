@@ -32,9 +32,9 @@ const CustomOtpInput: React.FC<CustomOtpInputProps> = ({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>, index: number) => {
     if (disabled) return;
-    const newValue = e.target.value.toUpperCase();
+    const newValue = e.target.value;
 
-    if (!/^[A-Z0-9]*$/.test(newValue)) return;
+    if (!/^[0-9]*$/.test(newValue)) return;
 
     const newOtp = [...otp];
     newOtp[index] = newValue.slice(-1);
@@ -63,7 +63,7 @@ const CustomOtpInput: React.FC<CustomOtpInputProps> = ({
     if (disabled) return;
     e.preventDefault();
     const pasteData = e.clipboardData.getData('text/plain').toUpperCase();
-    const filteredData = pasteData.replace(/[^A-Z0-9]/g, '').slice(0, length);
+    const filteredData = pasteData.replace(/[^0-9]/g, '').slice(0, length);
 
     const newOtp = [...otp];
     let lastFilledIndex = 0;
@@ -107,6 +107,9 @@ const CustomOtpInput: React.FC<CustomOtpInputProps> = ({
             focus:!border-blue-500 focus:!ring-4 focus:!ring-blue-100 focus:!bg-white
             disabled:!bg-gray-100 disabled:!border-gray-200 disabled:!text-gray-400 disabled:!cursor-not-allowed
           `}
+          inputMode="numeric"
+          pattern="\d*"
+          type="tel"
           {...inputProps}
         />
       ))}

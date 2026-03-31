@@ -68,9 +68,13 @@ const VerifyOtpPage = () => {
                 });
             }
         } catch (error: any) {
+            const errorMessage = error?.status === 'FETCH_ERROR' 
+                ? "Network error: Unable to connect to server. Please check your internet connection."
+                : (error?.data?.statusMessage || "An error occurred during verification");
+
             api.error({
                 message: "Error",
-                description: error?.data?.statusMessage || "An error occurred during verification",
+                description: errorMessage,
                 placement: "topRight",
             });
         }
