@@ -26,8 +26,17 @@ const TransactionsPage = () => {
   const customerId = searchParams.get("customerId");
   const { data: transactionsData, isLoading: isTransactionsLoading, isFetching, refetch } = useGetTransactionsQuery(customerId ? { customerId } : undefined);
 
-  const handleRefresh = () => {
-    refetch();
+  const [isSpinning, setIsSpinning] = useState(false);
+  const handleRefresh = async () => {
+    setIsSpinning(true);
+    const startTime = Date.now();
+    try {
+      await refetch();
+    } finally {
+      const elapsedTime = Date.now() - startTime;
+      const remainingTime = Math.max(0, 3000 - elapsedTime);
+      setTimeout(() => setIsSpinning(false), remainingTime);
+    }
   };
 
   const transactions = (transactionsData?.data?.items || []).map(t => ({
@@ -91,9 +100,8 @@ const TransactionsPage = () => {
         </div>
         <Space wrap>
           <Button
-            icon={<FiRefreshCcw className={isFetching ? 'animate-spin' : ''} />}
+            icon={<FiRefreshCcw className={isSpinning || isFetching ? 'animate-spin' : ''} />}
             onClick={handleRefresh}
-            loading={isTransactionsLoading}
           >
             Refresh
           </Button>

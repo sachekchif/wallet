@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
 /* Set SF Pro Display as the main font for entire application */
 * {
   font-family: 'SF Pro Display', sans-serif;

@@ -145,7 +145,7 @@ const AccountCard = ({
     const parts = numAmount.toFixed(2).split('.');
     return (
       <>
-        <span className="text-3xl">₦{parseInt(parts[0]).toLocaleString()}</span>
+        <span className="text-2xl sm:text-3xl">₦{parseInt(parts[0]).toLocaleString()}</span>
         <span className="text-xl">.{parts[1]}</span>
       </>
     );
@@ -527,9 +527,6 @@ const RecentTransactionsTable = ({
               <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 AMOUNT
               </th>
-              <th className="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase tracking-wider">
-                ACTION
-              </th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-100 border-t border-gray-100">
@@ -592,14 +589,14 @@ const RecentTransactionsTable = ({
                   <td className="px-6 py-5 whitespace-nowrap">
                     {formatAmount(transaction.amount, transaction.type)}
                   </td>
-                  <td className="px-6 py-5 whitespace-nowrap text-right">
+                  {/* <td className="px-6 py-5 whitespace-nowrap text-right">
                     <button
                       onClick={() => navigate(`/transactions/${transaction.id}`)}
                       className="text-sm font-medium text-green-600 hover:text-green-700 bg-gray-100 px-3 py-1.5 rounded-md hover:bg-green-50 transition-colors"
                     >
                       View Details
                     </button>
-                  </td>
+                  </td> */}
                 </tr>
               )))}
           </tbody>
@@ -611,6 +608,7 @@ const RecentTransactionsTable = ({
 
 // Main Wallet Overview Component
 const WalletOverview = () => {
+  const [isSpinning, setIsSpinning] = useState(false);
   const { data: statsData, isLoading: isStatsLoading, error: statsError, refetch: refetchStats } = useGetDashboardStatsQuery();
   const { data: transactionsData, isLoading: isTransactionsLoading, error: transactionsError, refetch: refetchTransactions } = useGetTransactionsQuery();
   const { data: profileResponse, isLoading: isProfileLoading, refetch: refetchProfile } = useFetchProfileDetailsQuery();
@@ -683,6 +681,8 @@ const WalletOverview = () => {
   const isRefreshing = isStatsLoading || isTransactionsLoading || isProfileLoading;
 
   const handleRefresh = async () => {
+    setIsSpinning(true);
+    const startTime = Date.now();
     try {
       await Promise.all([
         refetchStats(),
@@ -691,6 +691,10 @@ const WalletOverview = () => {
       ]);
     } catch (error) {
       console.error("Refresh failed:", error);
+    } finally {
+      const elapsedTime = Date.now() - startTime;
+      const remainingTime = Math.max(0, 3000 - elapsedTime);
+      setTimeout(() => setIsSpinning(false), remainingTime);
     }
   };
 
@@ -702,13 +706,13 @@ const WalletOverview = () => {
           {isLoading ? (
             <SkeletonPulse className="h-7 w-48 sm:w-64" />
           ) : (
-            <h1 className="text-md sm:text-xl font-normal sm:font-medium text-gray-900">Welcome, {userName}</h1>
+            <h1 className="text-sm sm:text-xl font-normal text-gray-900">Welcome, <br className="block sm:hidden" /><span className="font-medium">{userName}</span></h1>
           )}
           <button
             onClick={handleRefresh}
             className="flex items-center gap-2 px-3 py-2 bg-gray-50 hover:bg-gray-100 text-gray-600 rounded-lg border border-gray-200 transition-colors"
           >
-            <FiRefreshCcw className={`w-4 h-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            <FiRefreshCcw className={`w-4 h-4 ${isSpinning || isRefreshing ? "animate-spin" : ""}`} />
             <span className="text-xs font-medium">Refresh</span>
           </button>
         </div>

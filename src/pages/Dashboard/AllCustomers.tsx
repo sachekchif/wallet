@@ -36,7 +36,7 @@ const CustomerTable = ({
     onPrevPage
 }: any) => {
     const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+        return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 5);
     };
 
     const avatarColors = ['bg-green-800', 'bg-purple-600', 'bg-blue-600', 'bg-amber-600', 'bg-indigo-600'];
@@ -54,22 +54,22 @@ const CustomerTable = ({
                 </div>
                 <div className="flex items-center gap-3 w-full sm:w-auto">
                     <Select defaultValue="all" className="w-full sm:w-40 h-[42px]" options={[{ value: 'all', label: 'All Statuses' }, { value: 'active', label: 'Active' }, { value: 'inactive', label: 'Inactive' }, { value: 'blocked', label: 'Blocked' }]} />
-                    <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 h-[42px]" onClick={() => setIsFilterModalOpen(true)}>
+                    {/* <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 h-[42px]" onClick={() => setIsFilterModalOpen(true)}>
                         <FaFilter className="text-gray-400" /><span>More Filters</span>
-                    </button>
+                    </button> */}
                 </div>
             </div>
             <div className="overflow-x-auto">
                 <table className="min-w-full">
                     <thead className="bg-[#F8FAF9]">
                         <tr>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase">Customer Name</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase">Email</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase">Phone</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase">Account Number</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase">Tier</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase">Date Joined</th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-gray-400 uppercase">Actions</th>
+                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Customer Name</th>
+                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Email</th>
+                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Phone</th>
+                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Account Number</th>
+                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Tier</th>
+                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Date Joined</th>
+                            <th className="px-2 sm:px-6 py-4 text-right text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-100 border-t border-gray-100">
@@ -80,22 +80,20 @@ const CustomerTable = ({
                         ) : (
                             customers.map((customer: any) => (
                                 <tr key={customer.id} className="hover:bg-gray-50/50 transition-colors">
-                                    <td className="px-6 py-5 whitespace-nowrap">
+                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap">
                                         <div className="flex items-center">
-                                            <div className={`h-10 w-10 flex-shrink-0 rounded-full flex items-center justify-center text-white text-sm font-bold ${getAvatarBg(customer.id)}`}>{getInitials(customer.name)}</div>
-                                            <div className="ml-4">
-                                                <div className="text-sm font-bold text-gray-900 leading-tight">{customer.name}</div>
-                                                <div className="text-[10px] text-gray-400 mt-0.5">{customer.account_number}</div>
+                                            <div className="">
+                                                <div className="text-[10px] sm:text-sm font-medium text-gray-900 leading-tight">{customer.name}</div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-5 whitespace-nowrap"><div className="text-sm text-gray-400">{customer.email}</div></td>
-                                    <td className="px-6 py-5 whitespace-nowrap"><div className="text-sm text-gray-400">{customer.phone}</div></td>
-                                    <td className="px-6 py-5 whitespace-nowrap"><div className="text-sm text-gray-900 font-medium">{customer.account_number}</div></td>
-                                    <td className="px-6 py-5 whitespace-nowrap"><span className="px-3 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-700">Tier {customer.tier}</span></td>
-                                    <td className="px-6 py-5 whitespace-nowrap text-sm text-gray-400">{new Date(customer.dateJoined).toLocaleDateString()}</td>
-                                    <td className="px-6 py-5 whitespace-nowrap">
-                                        <button onClick={() => onViewCustomer(customer)} className="text-gray-400 hover:text-gray-600 px-3 py-1.5 rounded-lg bg-[#F3F4F6] text-xs font-semibold">Details</button>
+                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap"><div className="text-[10px] sm:text-sm text-gray-400">{customer.email}</div></td>
+                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap"><div className="text-[10px] sm:text-sm text-gray-400">{customer.phone}</div></td>
+                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap"><div className="text-[10px] sm:text-sm text-gray-900 font-medium">{customer.account_number}</div></td>
+                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap"><span className="px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full bg-blue-100 text-blue-700">Tier {customer.tier}</span></td>
+                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap text-[10px] sm:text-sm text-gray-400">{new Date(customer.dateJoined).toLocaleDateString()}</td>
+                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap text-right">
+                                        <button onClick={() => onViewCustomer(customer)} className="text-gray-400 hover:text-gray-600 px-2 sm:px-3 py-1.5 rounded-lg bg-[#F3F4F6] text-[10px] sm:text-xs font-semibold transform active:scale-95 transition-transform">Details</button>
                                     </td>
                                 </tr>
                             ))
@@ -165,11 +163,11 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                     <div className="flex items-center gap-4">
                         <img className="h-20 w-20 rounded-full border-4 border-white shadow-sm" src={`https://ui-avatars.com/api/?name=${displayCustomer.name}&background=random&color=fff&size=200`} alt={displayCustomer.name} />
                         <div className="flex-1">
-                            <h3 className="text-xl font-bold text-gray-900">{displayCustomer.name}</h3>
+                            <h3 className="text-xl font-medium text-gray-900">{displayCustomer.name}</h3>
                             <div className="flex flex-col gap-0.5 mt-1">
-                                {displayCustomer.dateOfBirth && (
+                                {/* {displayCustomer.dateOfBirth && (
                                     <p className="text-[11px] text-gray-400 italic">Born: {new Date(displayCustomer.dateOfBirth).toLocaleDateString()}</p>
-                                )}
+                                )} */}
                                 <p className="text-[11px] text-gray-500 font-medium tracking-tight">Account No: {displayCustomer.account_number}</p>
                             </div>
                             <div className="mt-3 flex items-center gap-2">
@@ -287,8 +285,16 @@ const AllCustomers = () => {
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [page, setPage] = useState(1);
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const pageSize = 10;
 
+    useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    const [isSpinning, setIsSpinning] = useState(false);
     const { data: customersData, isLoading, isFetching, refetch } = useFetchCustomersQuery({ page, pageSize });
     const [createCustomer, { isLoading: isCreating }] = useCreateCustomerMutation();
 
@@ -328,9 +334,21 @@ const AllCustomers = () => {
         }
     };
 
+    const handleRefresh = async () => {
+        setIsSpinning(true);
+        const startTime = Date.now();
+        try {
+            await refetch();
+        } finally {
+            const elapsedTime = Date.now() - startTime;
+            const remainingTime = Math.max(0, 3000 - elapsedTime);
+            setTimeout(() => setIsSpinning(false), remainingTime);
+        }
+    };
+
     const customers: Customer[] = (customersData?.data?.items || []).map((c: any) => ({
         id: c.id,
-        name: c.customer_Name || c.business_Name || "N/A",
+        name: c.business_Name || "N/A",
         account_number: c.account_number || "N/A",
         email: c.email || "N/A",
         phone: c.phone_number || "N/A",
@@ -347,10 +365,31 @@ const AllCustomers = () => {
                     <h3 className="text-xl font-medium tracking-wide">All Customers</h3>
                     <p className="text-sm text-gray-600">Monitor and manage all your merchant transactions seamlessly.</p>
                 </div>
-                <Space wrap>
-                    <Button icon={<FiRefreshCcw className={isFetching ? "animate-spin" : ""} />} onClick={() => refetch()} loading={isLoading}>Refresh</Button>
-                    <Button type="primary" className="!bg-[#01491d] flex items-center gap-2" icon={<FiPlus />} onClick={() => setIsAddModalOpen(true)}>Add Customer</Button>
-                    <Button type="default" icon={<FaFileInvoiceDollar />} onClick={() => { }}>Export</Button>
+                <Space wrap className="w-full sm:w-auto justify-end">
+                    <Button 
+                        size={isMobile ? "small" : "middle"}
+                        icon={<FiRefreshCcw className={isSpinning || isFetching ? "animate-spin" : ""} />} 
+                        onClick={handleRefresh}
+                    >
+                        Refresh
+                    </Button>
+                    <Button 
+                        type="primary" 
+                        size={isMobile ? "small" : "middle"}
+                        className="!bg-[#01491d] flex items-center gap-2" 
+                        icon={<FiPlus />} 
+                        onClick={() => setIsAddModalOpen(true)}
+                    >
+                        Add Customer
+                    </Button>
+                    <Button 
+                        size={isMobile ? "small" : "middle"}
+                        type="default" 
+                        icon={<FaFileInvoiceDollar />} 
+                        onClick={() => { }}
+                    >
+                        Export
+                    </Button>
                 </Space>
             </div>
 
