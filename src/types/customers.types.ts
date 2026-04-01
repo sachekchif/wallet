@@ -25,6 +25,7 @@ export interface Customer {
     tier: number;
     date_of_birth: string;
     status: string;
+    current_balance?: number;
 
     // Remaining UI-mapped fields that default safely when missing
     name?: string;

@@ -45,7 +45,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
         />
         {!isCollapsed && (
           <span className="text-md text-gray-800 font-semibold whitespace-nowrap ">
-            SunWallet
+            TrustWallet
           </span>
         )}
       </div>

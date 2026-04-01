@@ -17,7 +17,7 @@ export interface Transaction {
     amount: number;
     fee: number;
     total: number;
-    status: "successful" | "failed" | "pending";
+    status: "successful" | "failed" | "pending" | "walletreated";
     date: string;
     channel: string;
     description: string;
@@ -68,6 +68,7 @@ const TransactionDetails: React.FC = () => {
     const getStatusIcon = (status: Transaction["status"]) => {
         switch (status) {
             case "successful": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
+            case "walletreated": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
             case "failed": return <FiXCircle className="text-red-500 text-6xl mx-auto mb-4" />;
             case "pending": return <FiClock className="text-yellow-500 text-6xl mx-auto mb-4" />;
         }
@@ -76,6 +77,7 @@ const TransactionDetails: React.FC = () => {
     const getStatusColor = (status: Transaction["status"]) => {
         switch (status) {
             case "successful": return "success";
+            case "walletreated": return "success";
             case "failed": return "error";
             case "pending": return "processing";
             default: return "default";
@@ -130,7 +132,7 @@ const TransactionDetails: React.FC = () => {
                             </h2>
                             <Badge
                                 status={getStatusColor(transaction.status)}
-                                text={transaction.status.toUpperCase()}
+                                text={transaction.status?.toLowerCase() === 'walletreated' ? 'Completed' : transaction.status.toUpperCase()}
                                 className="font-semibold px-3 py-1 bg-gray-50 rounded-full border border-gray-100"
                             />
                         </div>

@@ -14,7 +14,7 @@ export interface Transaction {
     amount: number;
     fee: number;
     total: number;
-    status: "successful" | "failed" | "pending";
+    status: "successful" | "failed" | "pending" | "walletreated";
     date: string;
     channel: string;
     description: string;
@@ -32,6 +32,7 @@ const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({ visib
     const getStatusIcon = (status: Transaction["status"]) => {
         switch (status) {
             case "successful": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
+            case "walletreated": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
             case "failed": return <FiXCircle className="text-red-500 text-6xl mx-auto mb-4" />;
             case "pending": return <FiClock className="text-yellow-500 text-6xl mx-auto mb-4" />;
         }
@@ -60,7 +61,7 @@ const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({ visib
             <div className="text-center py-6">
                 {getStatusIcon(transaction.status)}
                 <h2 className="text-3xl font-bold text-gray-900">₦{transaction.amount.toLocaleString()}</h2>
-                <Badge status={transaction.status === "successful" ? "success" : transaction.status === "failed" ? "error" : "processing"} text={transaction.status.toUpperCase()} className="mt-2" />
+                <Badge status={(transaction.status === "successful" || transaction.status === "walletreated") ? "success" : transaction.status === "failed" ? "error" : "processing"} text={transaction.status?.toLowerCase() === 'walletreated' ? 'Completed' : transaction.status.toUpperCase()} className="mt-2" />
             </div>
             <Divider />
             <Descriptions title="Payer Information" column={1} bordered size="small">

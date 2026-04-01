@@ -1,12 +1,33 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaStar, FaArrowLeft, FaBan, FaExchangeAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
-import { FiDownload } from "react-icons/fi";
+import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaArrowLeft, FaBan, FaExchangeAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
+import { FiDownload, FiCopy, FiCheck } from "react-icons/fi";
 import { useState } from "react";
 import { exportToCSV } from "../../Utils/exportUtils";
 import { useFetchCustomerQuery } from "../../store/api/customersApi";
 import { Spin, Result, Button, Empty } from "antd";
 
 // Reuse interfaces (in a real app these would be shared)
+interface Customer {
+    id: string;
+    customer_Name?: string;
+    business_Name?: string;
+    first_Name?: string;
+    last_Name?: string;
+    phone_number?: string;
+    phone?: string;
+    email: string;
+    status: string;
+    date_time_created?: string;
+    current_balance?: number;
+    balance?: number;
+    totalVolume?: number;
+    totalTransactions?: number;
+    successfulTransactions?: number;
+    failedTransactions?: number;
+    address?: string;
+    rating?: number;
+    account_number?: string;
+}
 interface Transaction {
     id: string;
     type: "Deposit" | "Withdrawal" | "Transfer" | "Bill Payment";
@@ -30,6 +51,13 @@ const CustomerDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("overview");
+    const [isAccountCopied, setIsAccountCopied] = useState(false);
+
+    const handleCopyAccount = (num: string) => {
+        navigator.clipboard.writeText(num);
+        setIsAccountCopied(true);
+        setTimeout(() => setIsAccountCopied(false), 2000);
+    };
 
     const { data: response, isLoading, isError, refetch } = useFetchCustomerQuery(id || "");
 
@@ -57,20 +85,19 @@ const CustomerDetails = () => {
         );
     }
 
-    const apiCustomer = response.data.customerDetails;
+    const apiCustomer: Customer = response.data.customerDetails;
     const apiTransactions = response.data.customerTransactions || [];
 
     // Map API data to UI structure
     const customer = {
         id: apiCustomer.id,
-        name: apiCustomer.customer_Name || `${apiCustomer.first_Name || ''} ${apiCustomer.last_Name || ''}`.trim() || 'No Name Provided',
+        name: apiCustomer.customer_Name || apiCustomer.business_Name || `${apiCustomer.first_Name || ''} ${apiCustomer.last_Name || ''}`.trim() || 'No Name Provided',
         email: apiCustomer.email,
-        phone: apiCustomer.phone_number,
+        phone: apiCustomer.phone_number || apiCustomer.phone,
         status: apiCustomer.status,
         dateJoined: apiCustomer.date_time_created ? new Date(apiCustomer.date_time_created).toLocaleDateString() : "N/A",
-        balance: apiCustomer.balance || 0,
-        totalVolume: apiCustomer.totalVolume || 0,
-        totalTransactions: apiCustomer.totalTransactions || 0,
+        balance: apiCustomer.current_balance ?? apiCustomer.balance ?? 0,
+        totalTransactions: apiCustomer.totalTransactions ?? apiTransactions.length ?? 0,
         successfulTransactions: apiCustomer.successfulTransactions || 0,
         failedTransactions: apiCustomer.failedTransactions || 0,
         address: apiCustomer.address || "No Address Provided",
@@ -90,9 +117,11 @@ const CustomerDetails = () => {
         exportToCSV(dataToExport, `Customer_Statement_${customer.id}`);
     };
 
-    const getStatusBadge = (status: Transaction["status"]) => {
-        switch (status) {
+    const getStatusBadge = (status: string) => {
+        const lowerStatus = status?.toLowerCase();
+        switch (lowerStatus) {
             case "successful":
+            case "walletreated":
                 return "bg-green-100 text-green-800";
             case "failed":
                 return "bg-red-100 text-red-800";
@@ -147,32 +176,40 @@ const CustomerDetails = () => {
                                 alt={customer.name}
                             />
                             <h2 className="text-xl font-medium tracking-wide text-gray-900">{customer.name}</h2>
-                            <p className="text-sm text-gray-500 mb-2">{customer.id}</p>
+                            <div className="flex items-center gap-2 mb-2">
+                                <p className="text-sm text-gray-500">Account No: {apiCustomer.account_number}</p>
+                                <button
+                                    onClick={() => handleCopyAccount(apiCustomer.account_number || customer.id)}
+                                    className={`p-1 rounded-md transition-all duration-200 ${isAccountCopied ? 'bg-green-50 text-green-600' : 'hover:bg-gray-100 text-gray-400'}`}
+                                >
+                                    {isAccountCopied ? <FiCheck size={14} /> : <FiCopy size={14} />}
+                                </button>
+                            </div>
 
                             <div className="flex items-center gap-2 mb-6">
                                 <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full uppercase">
                                     {customer.status}
                                 </span>
-                                <div className="flex items-center gap-1 text-amber-500 text-sm font-medium">
+                                {/* <div className="flex items-center gap-1 text-amber-500 text-sm font-medium">
                                     <FaStar /> <span>{customer.rating}</span>
-                                </div>
+                                </div> */}
                             </div>
 
                             <div className="w-full grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 text-left">
                                 <div>
                                     <p className="text-xs text-gray-500 mb-1">Wallet Balance</p>
-                                    <p className="text-lg font-bold text-gray-900">₦{Number(customer.balance || 0).toLocaleString()}</p>
+                                    <p className="text-lg font-bold text-gray-900">₦{Number(customer.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                                 </div>
                                 <div>
-                                    <p className="text-xs text-gray-500 mb-1">Total Volume</p>
-                                    <p className="text-lg font-bold text-gray-900">₦{Number(customer.totalVolume || 0).toLocaleString()}</p>
+                                    <p className="text-xs text-gray-500 mb-1">Total Transactions</p>
+                                    <p className="text-lg font-bold text-gray-900">{customer.totalTransactions}</p>
                                 </div>
                             </div>
                         </div>
                     </div>
 
                     <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
-                        <h3 className="text-sm font-bold text-gray-900 uppercase tracking-wider mb-4">Contact Information</h3>
+                        <h3 className="text-sm font-medium text-gray-900 tracking-wider mb-4">Contact Information</h3>
                         <div className="space-y-4">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-gray-50 rounded-lg text-gray-500">
@@ -254,12 +291,12 @@ const CustomerDetails = () => {
                         <div className="p-6">
                             {activeTab === 'overview' && (
                                 <div className="space-y-6">
-                                    <h3 className="text-lg font-bold text-gray-900">Recent Activity</h3>
+                                    <h3 className="text-lg font-medium text-gray-900">Recent Activity</h3>
                                     <div className="bg-gray-50 rounded-xl p-6 text-center text-gray-500 text-sm">
                                         Activity graph would go here
                                     </div>
 
-                                    <h3 className="text-lg font-bold text-gray-900 mt-8">Latest Transactions</h3>
+                                    <h3 className="text-lg font-medium text-gray-900 mt-8">Latest Transactions</h3>
                                     <div className="overflow-x-auto rounded-lg border border-gray-200">
                                         <table className="min-w-full divide-y divide-gray-200 bg-white">
                                             <thead className="bg-gray-50">
@@ -290,8 +327,8 @@ const CustomerDetails = () => {
                                                             <td className="px-4 py-3 text-sm text-gray-600 max-w-[150px] truncate" title={trx.narration}>{trx.narration || 'No Narration'}</td>
                                                             <td className="px-4 py-3 text-sm text-gray-500">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
                                                             <td className="px-4 py-3">
-                                                                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status?.toLowerCase() || 'pending')}`}>
-                                                                    {trx.status || 'N/A'}
+                                                                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status || 'pending')}`}>
+                                                                    {trx.status?.toLowerCase() === 'walletreated' ? 'Completed' : (trx.status || 'N/A')}
                                                                 </span>
                                                             </td>
                                                             <td className={`px-4 py-3 text-sm font-medium text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>
@@ -318,7 +355,7 @@ const CustomerDetails = () => {
                             {activeTab === 'transactions' && (
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center">
-                                        <h3 className="text-xl font-bold text-gray-900">Transaction History ({apiTransactions.length > 0 ? apiTransactions.length : mockTransactions.length})</h3>
+                                        <h3 className="text-xl font-medium text-gray-900">Transaction History</h3>
                                     </div>
                                     <div className="overflow-x-auto rounded-lg border border-gray-200">
                                         <table className="min-w-full divide-y divide-gray-200 bg-white">
@@ -350,8 +387,8 @@ const CustomerDetails = () => {
                                                             <td className="px-4 py-3 text-sm text-gray-600 max-w-[200px] truncate" title={trx.narration}>{trx.narration || 'No Narration'}</td>
                                                             <td className="px-4 py-3 text-sm text-gray-500 text-center">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
                                                             <td className="px-4 py-3">
-                                                                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status?.toLowerCase() || 'pending')}`}>
-                                                                    {trx.status || 'N/A'}
+                                                                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status || 'pending')}`}>
+                                                                    {trx.status?.toLowerCase() === 'walletreated' ? 'Completed' : (trx.status || 'N/A')}
                                                                 </span>
                                                             </td>
                                                             <td className={`px-4 py-3 text-sm font-medium text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>

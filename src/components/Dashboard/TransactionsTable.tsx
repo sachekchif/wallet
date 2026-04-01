@@ -42,10 +42,11 @@ const TransactionsTable: React.FC<TransactionsTableProps> = ({
   const getStatusColor = (status: string): string => {
     const colors: { [key: string]: string } = {
       successful: "#13a348",
+      walletreated: "#13a348",
       pending: "#f4ab00",
       failed: "#d11212",
     };
-    return colors[status] || "#d9d9d9";
+    return colors[status?.toLowerCase()] || "#d9d9d9";
   };
 
   // Filter transactions based on status and search
@@ -140,7 +141,7 @@ const TransactionsTable: React.FC<TransactionsTableProps> = ({
           color={getStatusColor(status)}
           className="capitalize !m-0 !rounded-full !text-xs !font-medium !border-0 !px-3 !py-1"
         >
-          {status}
+          {status?.toLowerCase() === 'walletreated' ? 'Completed' : status}
         </Tag>
       ),
       width: 120,
