@@ -121,7 +121,9 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
     const { data: trxData, isFetching: isFetchingTrx } = useGetTransactionsQuery(customer?.id ? { customerId: customer.id } : undefined, { skip: !isOpen || !customer?.id });
 
     const details = queryData?.data?.customerDetails;
-    const transactions = queryData?.data?.customerTransactions || [];
+    const transactions = trxData?.data?.items || [];
+    // console.log(transactions);
+
 
     const displayCustomer = details ? {
         id: details.id || customer?.id,
@@ -171,9 +173,8 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                                 <p className="text-[11px] text-gray-500 font-medium tracking-tight">Account No: {displayCustomer.account_number}</p>
                             </div>
                             <div className="mt-3 flex items-center gap-2">
-                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
-                                    displayCustomer.status === 'active' ? 'bg-green-100/80 text-green-700' : 'bg-red-100/80 text-red-700'
-                                }`}>
+                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${displayCustomer.status === 'active' ? 'bg-green-100/80 text-green-700' : 'bg-red-100/80 text-red-700'
+                                    }`}>
                                     {displayCustomer.status || 'ACTIVE'}
                                 </span>
                                 <span className="px-2.5 py-0.5 rounded bg-blue-100/80 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
@@ -242,6 +243,7 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                                 <thead className="bg-gray-50">
                                     <tr>
                                         <th className="px-4 py-3 text-left text-[10px] font-semibold text-gray-500 uppercase">Type</th>
+                                        <th className="px-4 py-3 text-left text-[10px] font-semibold text-gray-500 uppercase">Description</th>
                                         <th className="px-4 py-3 text-left text-[10px] font-semibold text-gray-500 uppercase">Date</th>
                                         <th className="px-4 py-3 text-right text-[10px] font-semibold text-gray-500 uppercase">Amount</th>
                                     </tr>
@@ -251,13 +253,14 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                                         <tr><td colSpan={3} className="px-4 py-8 text-center"><div className="animate-spin rounded-full h-5 w-5 border-b-2 border-green-700 mx-auto"></div></td></tr>
                                     ) : transactions.length > 0 ? (
                                         transactions.map((trx: any) => (
-                                            <tr key={trx.id} className="hover:bg-gray-50 cursor-pointer">
+                                            <tr key={trx.id || trx.session_id} className="hover:bg-gray-50 cursor-pointer">
                                                 <td className="px-4 py-3 text-xs flex items-center gap-2 font-medium">
                                                     {trx.transaction_type?.toLowerCase() === 'credit' ? <FaArrowDown className="text-green-500" size={10} /> : <FaArrowUp className="text-red-500" size={10} />}
                                                     {trx.transaction_type}
                                                 </td>
-                                                <td className="px-4 py-3 text-xs text-gray-500">{new Date(trx.date_created_time).toLocaleDateString()}</td>
-                                                <td className={`px-4 py-3 text-xs font-bold text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>₦{(trx.amount ?? 0).toLocaleString()}</td>
+                                                <td className="px-4 py-3 text-[11px] text-gray-600 max-w-[120px] truncate" title={trx.narration}>{trx.narration || 'No Narration'}</td>
+                                                <td className="px-4 py-3 text-xs text-gray-500">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
+                                                <td className={`px-4 py-3 text-xs font-bold text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>₦{Number(trx.amount || 0).toLocaleString()}</td>
                                             </tr>
                                         ))
                                     ) : (

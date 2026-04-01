@@ -275,25 +275,27 @@ const CustomerDetails = () => {
                                             <tbody className="divide-y divide-gray-100">
                                                 {apiTransactions.length > 0 ? (
                                                     apiTransactions.slice(0, 3).map((trx: any) => (
-                                                        <tr key={trx.id || trx.reference} className="hover:bg-gray-50">
-                                                            <td className="px-4 py-3 text-sm text-gray-900">{trx.id || trx.reference || 'N/A'}</td>
+                                                        <tr key={trx.id || trx.session_id} className="hover:bg-gray-50">
+                                                            <td className="px-4 py-3 text-sm text-gray-900">
+                                                                <div className="font-medium truncate max-w-[120px]">{trx.transaction_type?.toLowerCase() === 'credit' ? trx.originator_account_name : trx.beneficiary_account_name || 'N/A'}</div>
+                                                                <div className="text-[10px] text-gray-400">{trx.session_id?.substring(0, 12)}...</div>
+                                                            </td>
                                                             <td className="px-4 py-3 text-sm text-gray-600">
                                                                 <div className="flex items-center gap-2">
-                                                                    {(trx.type === 'Deposit' || trx.transaction_type === 'credit') && <FaArrowDown className="text-green-500" size={12} />}
-                                                                    {(trx.type === 'Withdrawal' || trx.transaction_type === 'debit') && <FaArrowUp className="text-red-500" size={12} />}
-                                                                    {(trx.type === 'Transfer') && <FaExchangeAlt className="text-blue-500" size={12} />}
-                                                                    {trx.type || trx.transaction_type || 'Unknown'}
+                                                                    {trx.transaction_type?.toLowerCase() === 'credit' && <FaArrowDown className="text-green-500" size={12} />}
+                                                                    {trx.transaction_type?.toLowerCase() === 'debit' && <FaArrowUp className="text-red-500" size={12} />}
+                                                                    {trx.transaction_type || 'Unknown'}
                                                                 </div>
                                                             </td>
-                                                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[150px] truncate">{trx.description || trx.remarks || 'No Description'}</td>
-                                                            <td className="px-4 py-3 text-sm text-gray-500">{trx.date || (trx.created_at ? new Date(trx.created_at).toLocaleDateString() : 'N/A')}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[150px] truncate" title={trx.narration}>{trx.narration || 'No Narration'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-500">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
                                                             <td className="px-4 py-3">
                                                                 <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status?.toLowerCase() || 'pending')}`}>
                                                                     {trx.status || 'N/A'}
                                                                 </span>
                                                             </td>
-                                                            <td className={`px-4 py-3 text-sm font-medium text-right ${(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? 'text-green-600' : 'text-gray-900'}`}>
-                                                                {(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? '+' : ''}₦{(trx.amount || 0).toLocaleString()}
+                                                            <td className={`px-4 py-3 text-sm font-medium text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>
+                                                                {trx.transaction_type?.toLowerCase() === 'credit' ? '+' : ''}₦{Number(trx.amount || 0).toLocaleString()}
                                                             </td>
                                                         </tr>
                                                     ))
@@ -333,25 +335,27 @@ const CustomerDetails = () => {
                                             <tbody className="divide-y divide-gray-100">
                                                 {apiTransactions.length > 0 ? (
                                                     apiTransactions.map((trx: any) => (
-                                                        <tr key={trx.id || trx.reference} className="hover:bg-gray-50">
-                                                            <td className="px-4 py-3 text-sm text-gray-900">{trx.id || trx.reference || 'N/A'}</td>
+                                                        <tr key={trx.id || trx.session_id} className="hover:bg-gray-50">
+                                                            <td className="px-4 py-3 text-sm text-gray-900">
+                                                                <div className="font-medium truncate max-w-[120px]">{trx.transaction_type?.toLowerCase() === 'credit' ? trx.originator_account_name : trx.beneficiary_account_name || 'N/A'}</div>
+                                                                <div className="text-[10px] text-gray-400">{trx.session_id?.substring(0, 12)}...</div>
+                                                            </td>
                                                             <td className="px-4 py-3 text-sm text-gray-600">
                                                                 <div className="flex items-center gap-2">
-                                                                    {(trx.type === 'Deposit' || trx.transaction_type === 'credit') && <FaArrowDown className="text-green-500" size={12} />}
-                                                                    {(trx.type === 'Withdrawal' || trx.transaction_type === 'debit') && <FaArrowUp className="text-red-500" size={12} />}
-                                                                    {(trx.type === 'Transfer') && <FaExchangeAlt className="text-blue-500" size={12} />}
-                                                                    {trx.type || trx.transaction_type || 'Unknown'}
+                                                                    {trx.transaction_type?.toLowerCase() === 'credit' && <FaArrowDown className="text-green-500" size={12} />}
+                                                                    {trx.transaction_type?.toLowerCase() === 'debit' && <FaArrowUp className="text-red-500" size={12} />}
+                                                                    {trx.transaction_type || 'Unknown'}
                                                                 </div>
                                                             </td>
-                                                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[200px] truncate">{trx.description || trx.remarks || 'No Description'}</td>
-                                                            <td className="px-4 py-3 text-sm text-gray-500 text-center">{trx.method || trx.payment_method || 'N/A'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-600 max-w-[200px] truncate" title={trx.narration}>{trx.narration || 'No Narration'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-500 text-center">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
                                                             <td className="px-4 py-3">
                                                                 <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status?.toLowerCase() || 'pending')}`}>
                                                                     {trx.status || 'N/A'}
                                                                 </span>
                                                             </td>
-                                                            <td className={`px-4 py-3 text-sm font-medium text-right ${(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? 'text-green-600' : 'text-gray-900'}`}>
-                                                                {(trx.type === 'Deposit' || trx.transaction_type === 'credit') ? '+' : ''}₦{(trx.amount || 0).toLocaleString()}
+                                                            <td className={`px-4 py-3 text-sm font-medium text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>
+                                                                {trx.transaction_type?.toLowerCase() === 'credit' ? '+' : ''}₦{Number(trx.amount || 0).toLocaleString()}
                                                             </td>
                                                         </tr>
                                                     ))

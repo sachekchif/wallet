@@ -178,7 +178,7 @@ const AccountCard = ({
               <div className="flex items-center">
                 <span className="text-xs text-green-100">Current balance: </span>
                 <span className="text-xs font-medium ml-2">
-                  {" "}₦{bookBalance.toLocaleString()}
+                  {" "}₦{Number(bookBalance || 0).toLocaleString()}
                 </span>
               </div>
             </div>
@@ -291,8 +291,8 @@ const FlowCard = ({ inflowAmount, outflowAmount }: FlowCardProps) => {
       <div>
         <div className="font-bold text-gray-900">
           <div className="text-3xl">
-            ₦{activeTab === "inflow" ? 
-              Number(inflowAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 
+            ₦{activeTab === "inflow" ?
+              Number(inflowAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) :
               Number(outflowAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
         </div>
