@@ -10,13 +10,14 @@ import FilterModal from "../../components/common/FilterModal";
 import AddCustomerModal from "../../components/Dashboard/AddCustomerModal";
 import { useFetchCustomersQuery, useCreateCustomerMutation, useFetchCustomerQuery } from "../../store/api/customersApi";
 import { useGetTransactionsQuery } from "../../store/api/transactionsApi";
+import { exportToCSV } from "../../Utils/exportUtils";
 
 interface Customer {
     id: string;
     name: string;
     email: string;
     phone: string;
-    status: "active" | "inactive" | "blocked";
+    status: "active" | "inactive" | "blocked" | "walleTreated" | "walletCompleted";
     dateJoined: string;
     balance: number;
     current_balance: number;
@@ -180,9 +181,9 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                                 </div>
                             </div>
                             <div className="mt-3 flex items-center gap-2">
-                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${displayCustomer.status === 'active' ? 'bg-green-100/80 text-green-700' : 'bg-red-100/80 text-red-700'
+                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${(displayCustomer.status === 'active' || displayCustomer.status === 'walleTreated' || displayCustomer.status === 'walletCompleted') ? 'bg-green-100/80 text-green-700' : 'bg-red-100/80 text-red-700'
                                     }`}>
-                                    {displayCustomer.status || 'ACTIVE'}
+                                    {(displayCustomer.status === "walleTreated" || displayCustomer.status === "walletCompleted") ? "Completed" : displayCustomer.status || "N/A"}
                                 </span>
                                 <span className="px-2.5 py-0.5 rounded bg-blue-100/80 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
                                     Tier {displayCustomer.tier}
@@ -250,9 +251,9 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                                         transactions.map((trx: any) => (
                                             <tr key={trx.id || trx.session_id} className="hover:bg-gray-50 cursor-pointer">
                                                 <td className="px-4 py-3 text-xs flex items-center gap-2 font-medium">
-                                                    {(trx.transaction_type?.toLowerCase() === 'credit' || trx.status?.toLowerCase() === 'walletreated') ? <FaArrowDown className="text-green-500" size={10} /> : <FaArrowUp className="text-red-500" size={10} />}
-                                                    <span className={(trx.transaction_type?.toLowerCase() === 'credit' || trx.status?.toLowerCase() === 'walletreated') ? 'text-green-600' : 'text-red-600'}>
-                                                        {trx.status?.toLowerCase() === 'walletreated' ? 'Completed' : trx.transaction_type}
+                                                    {(trx.transaction_type?.toLowerCase() === 'credit' || trx.status?.toLowerCase() === 'walletreated' || trx.status?.toLowerCase() === 'walletcompleted') ? <FaArrowDown className="text-green-500" size={10} /> : <FaArrowUp className="text-red-500" size={10} />}
+                                                    <span className={(trx.transaction_type?.toLowerCase() === 'credit' || trx.status?.toLowerCase() || trx.status?.toLowerCase() === 'walletcompleted') ? 'text-green-600' : 'text-red-600'}>
+                                                        {(trx.status?.toLowerCase() === 'walletreated' || trx.status?.toLowerCase() === 'walletcompleted') ? 'Completed' : trx.transaction_type}
                                                     </span>
                                                 </td>
                                                 <td className="px-4 py-3 text-[11px] text-gray-600 max-w-[120px] truncate" title={trx.narration}>{trx.narration || 'No Narration'}</td>
@@ -386,7 +387,7 @@ const AllCustomers = () => {
                         size={isMobile ? "small" : "middle"}
                         type="default"
                         icon={<FaFileInvoiceDollar />}
-                        onClick={() => { }}
+                        onClick={() => exportToCSV(customers, 'All_Customers')}
                     >
                         Export
                     </Button>

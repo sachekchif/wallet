@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Drawer, Descriptions, Badge, Button, Space, Divider } from 'antd';
 import { FiDownload, FiCheckCircle, FiXCircle, FiClock } from 'react-icons/fi';
 import { downloadReceipt } from '../../Utils/exportUtils';
+import logo from "../../assets/images/sun.png";
 
 export interface Transaction {
     id: string;
@@ -14,7 +15,7 @@ export interface Transaction {
     amount: number;
     fee: number;
     total: number;
-    status: "successful" | "failed" | "pending" | "walletreated";
+    status: "successful" | "failed" | "pending" | "walletTreated" | "walletCompleted" | "wallettreated";
     date: string;
     channel: string;
     description: string;
@@ -27,12 +28,16 @@ interface TransactionDetailDrawerProps {
 }
 
 const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({ visible, onClose, transaction }) => {
+    const [isDownloading, setIsDownloading] = useState(false);
     if (!transaction) return null;
 
     const getStatusIcon = (status: Transaction["status"]) => {
         switch (status) {
             case "successful": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
-            case "walletreated": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
+            case "walletTreated":
+            case "wallettreated":
+            case "walletCompleted":
+                return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
             case "failed": return <FiXCircle className="text-red-500 text-6xl mx-auto mb-4" />;
             case "pending": return <FiClock className="text-yellow-500 text-6xl mx-auto mb-4" />;
         }
@@ -47,13 +52,21 @@ const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({ visib
             width={500}
             extra={
                 <Space>
-                    <Button onClick={onClose}>Close</Button>
+                    {/* <Button onClick={onClose}>Close</Button> */}
                     <Button
                         type="primary"
-                        className="!bg-[#01491d]"
-                        onClick={() => downloadReceipt(transaction)}
+                        className="!bg-[#01491d] "
+                        onClick={async () => {
+                            setIsDownloading(true);
+                            try {
+                                await downloadReceipt(transaction, logo);
+                            } finally {
+                                setIsDownloading(false);
+                            }
+                        }}
+                        loading={isDownloading}
                     >
-                        <FiDownload /> Download Receipt
+                        <FiDownload /> <span className="hidden sm:inline">Download Receipt</span>
                     </Button>
                 </Space>
             }
@@ -61,7 +74,7 @@ const TransactionDetailDrawer: React.FC<TransactionDetailDrawerProps> = ({ visib
             <div className="text-center py-6">
                 {getStatusIcon(transaction.status)}
                 <h2 className="text-3xl font-bold text-gray-900">₦{transaction.amount.toLocaleString()}</h2>
-                <Badge status={(transaction.status === "successful" || transaction.status === "walletreated") ? "success" : transaction.status === "failed" ? "error" : "processing"} text={transaction.status?.toLowerCase() === 'walletreated' ? 'Completed' : transaction.status.toUpperCase()} className="mt-2" />
+                <Badge status={(transaction.status === "successful" || transaction.status === "walletTreated" || transaction.status === "wallettreated" || transaction.status === "walletCompleted") ? "success" : transaction.status === "failed" ? "error" : "processing"} text={(transaction.status === 'wallettreated' || transaction.status === 'walletTreated' || transaction.status === 'walletCompleted') ? 'Completed' : transaction.status} className="mt-2" />
             </div>
             <Divider />
             <Descriptions title="Payer Information" column={1} bordered size="small">

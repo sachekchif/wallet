@@ -81,12 +81,15 @@ const TransactionsPage = () => {
   const getStatusTag = (status: any) => {
     const statusClasses: any = {
       successful: "bg-green-100 text-green-700 border border-green-200",
+      walletTreated: "bg-green-100 text-green-700 border border-green-200",
+      wallettreated: "bg-green-100 text-green-700 border border-green-200",
+      walletCompleted: "bg-green-100 text-green-700 border border-green-200",
       failed: "bg-red-100 text-red-700 border border-red-200",
       pending: "bg-orange-100 text-orange-700 border border-orange-200",
     };
     return (
       <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClasses[status]}`}>
-        {status?.toUpperCase()}
+        {status}
       </span>
     );
   };
@@ -204,7 +207,7 @@ const TransactionsPage = () => {
       </div>
 
       <TransactionDetailDrawer visible={drawerVisible} onClose={() => setDrawerVisible(false)} transaction={selectedTransaction} />
-      <FilterModal visible={isFilterModalOpen} onClose={() => setIsFilterModalOpen(false)} onApply={() => setIsFilterModalOpen(false)} onReset={() => {}} type="transactions" />
+      <FilterModal visible={isFilterModalOpen} onClose={() => setIsFilterModalOpen(false)} onApply={() => setIsFilterModalOpen(false)} onReset={() => { }} type="transactions" />
     </div>
   );
 };

@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Descriptions, Badge, Button, Space, Divider, Typography, Breadcrumb } from 'antd';
 import { FiDownload, FiShare2, FiCheckCircle, FiXCircle, FiClock, FiArrowLeft } from 'react-icons/fi';
 import { downloadReceipt } from '../../Utils/exportUtils';
+import logo from "../../assets/images/logo-green.png";
 
 const { Title } = Typography;
 
@@ -17,7 +18,7 @@ export interface Transaction {
     amount: number;
     fee: number;
     total: number;
-    status: "successful" | "failed" | "pending" | "walletreated";
+    status: "successful" | "failed" | "pending" | "walletTreated" | "walletCompleted";
     date: string;
     channel: string;
     description: string;
@@ -54,6 +55,7 @@ const getMockTransaction = (id: string): Transaction | null => {
 const TransactionDetails: React.FC = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
+    const [isDownloading, setIsDownloading] = useState(false);
     const transaction = getMockTransaction(id || "");
 
     if (!transaction) {
@@ -68,7 +70,9 @@ const TransactionDetails: React.FC = () => {
     const getStatusIcon = (status: Transaction["status"]) => {
         switch (status) {
             case "successful": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
-            case "walletreated": return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
+            case "walletTreated":
+            case "walletCompleted":
+                return <FiCheckCircle className="text-green-500 text-6xl mx-auto mb-4" />;
             case "failed": return <FiXCircle className="text-red-500 text-6xl mx-auto mb-4" />;
             case "pending": return <FiClock className="text-yellow-500 text-6xl mx-auto mb-4" />;
         }
@@ -77,7 +81,9 @@ const TransactionDetails: React.FC = () => {
     const getStatusColor = (status: Transaction["status"]) => {
         switch (status) {
             case "successful": return "success";
-            case "walletreated": return "success";
+            case "walletTreated":
+            case "walletCompleted":
+                return "success";
             case "failed": return "error";
             case "pending": return "processing";
             default: return "default";
@@ -115,7 +121,15 @@ const TransactionDetails: React.FC = () => {
                     <Button
                         type="primary"
                         className="!bg-[#01491d] flex items-center gap-2"
-                        onClick={() => downloadReceipt(transaction)}
+                        onClick={async () => {
+                            setIsDownloading(true);
+                            try {
+                                await downloadReceipt(transaction, logo);
+                            } finally {
+                                setIsDownloading(false);
+                            }
+                        }}
+                        loading={isDownloading}
                     >
                         <FiDownload /> Download Receipt
                     </Button>
@@ -132,7 +146,7 @@ const TransactionDetails: React.FC = () => {
                             </h2>
                             <Badge
                                 status={getStatusColor(transaction.status)}
-                                text={transaction.status?.toLowerCase() === 'walletreated' ? 'Completed' : transaction.status.toUpperCase()}
+                                text={(transaction.status === 'walletTreated' || transaction.status === 'walletCompleted') ? 'Completed' : transaction.status}
                                 className="font-semibold px-3 py-1 bg-gray-50 rounded-full border border-gray-100"
                             />
                         </div>

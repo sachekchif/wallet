@@ -43,6 +43,7 @@ const TransactionsTable: React.FC<TransactionsTableProps> = ({
     const colors: { [key: string]: string } = {
       successful: "#13a348",
       walletreated: "#13a348",
+      walletcompleted: "#13a348",
       pending: "#f4ab00",
       failed: "#d11212",
     };
@@ -141,7 +142,7 @@ const TransactionsTable: React.FC<TransactionsTableProps> = ({
           color={getStatusColor(status)}
           className="capitalize !m-0 !rounded-full !text-xs !font-medium !border-0 !px-3 !py-1"
         >
-          {status?.toLowerCase() === 'walletreated' ? 'Completed' : status}
+          {(status?.toLowerCase() === 'walletreated' || status?.toLowerCase() === 'walletcompleted') ? 'Completed' : status}
         </Tag>
       ),
       width: 120,

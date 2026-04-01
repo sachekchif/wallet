@@ -2,9 +2,11 @@ import { useParams, useNavigate } from "react-router-dom";
 import { FaEnvelope, FaPhone, FaMapMarkerAlt, FaArrowLeft, FaBan, FaExchangeAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { FiDownload, FiCopy, FiCheck } from "react-icons/fi";
 import { useState } from "react";
-import { exportToCSV } from "../../Utils/exportUtils";
+import { exportStatementToPDF, downloadReceipt } from "../../Utils/exportUtils";
+import logo from "../../assets/images/logo-green.png";
 import { useFetchCustomerQuery } from "../../store/api/customersApi";
-import { Spin, Result, Button, Empty } from "antd";
+import { useGetTransactionsQuery, useLazyGetTransactionsQuery } from "../../store/api/transactionsApi";
+import { Spin, Result, Button, Empty, Pagination, notification } from "antd";
 
 // Reuse interfaces (in a real app these would be shared)
 interface Customer {
@@ -28,30 +30,15 @@ interface Customer {
     rating?: number;
     account_number?: string;
 }
-interface Transaction {
-    id: string;
-    type: "Deposit" | "Withdrawal" | "Transfer" | "Bill Payment";
-    description: string;
-    date: string;
-    status: "successful" | "failed" | "pending";
-    amount: number;
-    method: "Bank Transfer" | "Card" | "Wallet";
-}
-
-const mockTransactions: Transaction[] = [
-    { id: "TRX-8945", type: "Deposit", description: "Wallet Funding via Card", date: "12 Jan 2025", status: "successful", amount: 15000.00, method: "Card" },
-    { id: "TRX-8946", type: "Transfer", description: "Transfer to John Doe", date: "10 Jan 2025", status: "failed", amount: 5000.00, method: "Wallet" },
-    { id: "TRX-8947", type: "Bill Payment", description: "Electric Bill - AEDC", date: "08 Jan 2025", status: "pending", amount: 8500.00, method: "Wallet" },
-    { id: "TRX-8948", type: "Withdrawal", description: "Withdrawal to GTBank", date: "05 Jan 2025", status: "successful", amount: 4500.00, method: "Bank Transfer" },
-    { id: "TRX-8949", type: "Transfer", description: "Transfer from Sarah Smith", date: "02 Jan 2025", status: "successful", amount: 3500.00, method: "Wallet" },
-    { id: "TRX-8950", type: "Deposit", description: "Wallet Funding", date: "28 Dec 2024", status: "successful", amount: 2000.00, method: "Bank Transfer" },
-];
-
 const CustomerDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("overview");
     const [isAccountCopied, setIsAccountCopied] = useState(false);
+    const [isExporting, setIsExporting] = useState(false);
+    const [isReceiptLoading, setIsReceiptLoading] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const pageSize = 10;
 
     const handleCopyAccount = (num: string) => {
         navigator.clipboard.writeText(num);
@@ -59,7 +46,11 @@ const CustomerDetails = () => {
         setTimeout(() => setIsAccountCopied(false), 2000);
     };
 
+    const [transactionsTrigger] = useLazyGetTransactionsQuery();
     const { data: response, isLoading, isError, refetch } = useFetchCustomerQuery(id || "");
+    const { data: transactionsResponse, isLoading: isTrxLoading } = useGetTransactionsQuery(
+        id ? { customerId: id, page: currentPage, pageSize: pageSize } : undefined
+    );
 
     if (isLoading) {
         return (
@@ -97,31 +88,90 @@ const CustomerDetails = () => {
         status: apiCustomer.status,
         dateJoined: apiCustomer.date_time_created ? new Date(apiCustomer.date_time_created).toLocaleDateString() : "N/A",
         balance: apiCustomer.current_balance ?? apiCustomer.balance ?? 0,
-        totalTransactions: apiCustomer.totalTransactions ?? apiTransactions.length ?? 0,
+        totalTransactions: transactionsResponse?.data?.totalCount ?? apiCustomer.totalTransactions ?? apiTransactions.length ?? 0,
         successfulTransactions: apiCustomer.successfulTransactions || 0,
         failedTransactions: apiCustomer.failedTransactions || 0,
         address: apiCustomer.address || "No Address Provided",
         rating: apiCustomer.rating || 0
     };
 
-    const handleExportStatement = () => {
-        const dataToExport = mockTransactions.map(t => ({
-            'Transaction ID': t.id,
-            'Type': t.type,
-            'Description': t.description,
-            'Date': t.date,
-            'Status': t.status.toUpperCase(),
-            'Amount (NGN)': t.amount,
-            'Method': t.method
-        }));
-        exportToCSV(dataToExport, `Customer_Statement_${customer.id}`);
+    const handleExportStatement = async () => {
+        setIsExporting(true);
+        const notificationKey = 'export_progress';
+        
+        notification.open({
+            key: notificationKey,
+            message: 'Preparing Statement',
+            description: 'Fetching transaction history...',
+            duration: 0, 
+            placement: 'bottomRight'
+        });
+
+        try {
+            let allTransactions: any[] = [];
+            let page = 1;
+            const size = 100; // Efficient batch size
+            let totalPages = 1;
+
+            do {
+                if (totalPages > 1) {
+                    notification.open({
+                        key: notificationKey,
+                        message: 'Downloading Data',
+                        description: `Fetching page ${page} of ${totalPages}...`,
+                        duration: 0
+                    });
+                }
+
+                const result = await transactionsTrigger({ 
+                    customerId: id, 
+                    page: page, 
+                    pageSize: size 
+                }).unwrap();
+
+                if (result?.data?.items) {
+                    allTransactions = [...allTransactions, ...result.data.items];
+                    totalPages = result.data.totalPages;
+                }
+                
+                page++;
+            } while (page <= totalPages);
+
+            notification.success({
+                key: notificationKey,
+                message: 'Export Ready',
+                description: 'Compiling your professional statement PDF...',
+                duration: 4
+            });
+
+            await exportStatementToPDF(customer, allTransactions, logo);
+        } catch (error) {
+            notification.error({
+                key: notificationKey,
+                message: 'Export Failed',
+                description: 'There was an error fetching the full transaction history. Please try again.',
+                duration: 5
+            });
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const handleDownloadReceipt = async (trx: any) => {
+        setIsReceiptLoading(true);
+        try {
+            await downloadReceipt(trx, logo);
+        } finally {
+            setIsReceiptLoading(false);
+        }
     };
 
     const getStatusBadge = (status: string) => {
         const lowerStatus = status?.toLowerCase();
         switch (lowerStatus) {
-            case "successful":
-            case "walletreated":
+            case "completed":
+            case "wallettreated":
+            case "walletcompleted":
                 return "bg-green-100 text-green-800";
             case "failed":
                 return "bg-red-100 text-red-800";
@@ -149,15 +199,13 @@ const CustomerDetails = () => {
                     </div>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex text-sm items-center gap-2 px-1 md:px-2 py-1 md:py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg font-medium hover:bg-red-100 transition-colors">
-                        <FaBan />
-                        <span className="hidden md:block">Block Wallet</span>
-                    </button>
+
                     <button
                         onClick={handleExportStatement}
-                        className="flex items-center gap-2 px-1 md:px-2 py-1 md:py-2 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                        disabled={isExporting}
+                        className="flex items-center gap-2 px-1 md:px-2 py-1 md:py-2 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors disabled:opacity-50"
                     >
-                        <FiDownload />
+                        {isExporting ? <div className="h-4 w-4 border-2 border-green-800 border-t-transparent animate-spin rounded-full"></div> : <FiDownload />}
                         <span className='hidden md:block'>Export Statement</span>
                     </button>
                 </div>
@@ -195,7 +243,7 @@ const CustomerDetails = () => {
                                 </div> */}
                             </div>
 
-                            <div className="w-full grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 text-left">
+                            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-gray-100 pt-6 text-left">
                                 <div>
                                     <p className="text-xs text-gray-500 mb-1">Wallet Balance</p>
                                     <p className="text-lg font-bold text-gray-900">₦{Number(customer.balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
@@ -238,6 +286,10 @@ const CustomerDetails = () => {
                                     <p className="text-sm font-medium text-gray-900">{customer.address}</p>
                                 </div>
                             </div>
+                            <button className="flex text-sm items-center gap-2 w-full justify-center md:px-2 py-1 md:py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg font-medium hover:bg-red-100 transition-colors">
+                                <FaBan />
+                                <span className="">Block Wallet</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -312,7 +364,7 @@ const CustomerDetails = () => {
                                             <tbody className="divide-y divide-gray-100">
                                                 {apiTransactions.length > 0 ? (
                                                     apiTransactions.slice(0, 3).map((trx: any) => (
-                                                        <tr key={trx.id || trx.session_id} className="hover:bg-gray-50">
+                                                        <tr key={trx.id || trx.session_id} className={`hover:bg-gray-50 cursor-pointer ${isReceiptLoading ? 'opacity-50 pointer-events-none' : ''}`} onClick={() => handleDownloadReceipt(trx)}>
                                                             <td className="px-4 py-3 text-sm text-gray-900">
                                                                 <div className="font-medium truncate max-w-[120px]">{trx.transaction_type?.toLowerCase() === 'credit' ? trx.originator_account_name : trx.beneficiary_account_name || 'N/A'}</div>
                                                                 <div className="text-[10px] text-gray-400">{trx.session_id?.substring(0, 12)}...</div>
@@ -328,7 +380,7 @@ const CustomerDetails = () => {
                                                             <td className="px-4 py-3 text-sm text-gray-500">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
                                                             <td className="px-4 py-3">
                                                                 <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status || 'pending')}`}>
-                                                                    {trx.status?.toLowerCase() === 'walletreated' ? 'Completed' : (trx.status || 'N/A')}
+                                                                    {(trx.status === 'walletTreated' || trx.status === 'walletCompleted') ? 'Completed' : (trx.status || 'N/A')}
                                                                 </span>
                                                             </td>
                                                             <td className={`px-4 py-3 text-sm font-medium text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>
@@ -356,6 +408,14 @@ const CustomerDetails = () => {
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center">
                                         <h3 className="text-xl font-medium text-gray-900">Transaction History</h3>
+                                        <button 
+                                            className="px-3 py-1 bg-green-50 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-100 flex items-center gap-1 disabled:opacity-50"
+                                            onClick={handleExportStatement}
+                                            disabled={isExporting}
+                                        >
+                                            {isExporting ? <div className="h-3 w-3 border-2 border-green-700 border-t-transparent animate-spin rounded-full"></div> : <FiDownload />}
+                                            Export Statement
+                                        </button>
                                     </div>
                                     <div className="overflow-x-auto rounded-lg border border-gray-200">
                                         <table className="min-w-full divide-y divide-gray-200 bg-white">
@@ -370,9 +430,9 @@ const CustomerDetails = () => {
                                                 </tr>
                                             </thead>
                                             <tbody className="divide-y divide-gray-100">
-                                                {apiTransactions.length > 0 ? (
-                                                    apiTransactions.map((trx: any) => (
-                                                        <tr key={trx.id || trx.session_id} className="hover:bg-gray-50">
+                                                {transactionsResponse?.data?.items && transactionsResponse.data.items.length > 0 ? (
+                                                    transactionsResponse.data.items.map((trx: any) => (
+                                                        <tr key={trx.id || trx.session_id} className={`hover:bg-gray-50 cursor-pointer ${isReceiptLoading ? 'opacity-50 pointer-events-none' : ''}`} onClick={() => handleDownloadReceipt(trx)}>
                                                             <td className="px-4 py-3 text-sm text-gray-900">
                                                                 <div className="font-medium truncate max-w-[120px]">{trx.transaction_type?.toLowerCase() === 'credit' ? trx.originator_account_name : trx.beneficiary_account_name || 'N/A'}</div>
                                                                 <div className="text-[10px] text-gray-400">{trx.session_id?.substring(0, 12)}...</div>
@@ -388,7 +448,7 @@ const CustomerDetails = () => {
                                                             <td className="px-4 py-3 text-sm text-gray-500 text-center">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
                                                             <td className="px-4 py-3">
                                                                 <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status || 'pending')}`}>
-                                                                    {trx.status?.toLowerCase() === 'walletreated' ? 'Completed' : (trx.status || 'N/A')}
+                                                                    {(trx.status === 'walletTreated' || trx.status === 'walletCompleted') ? 'Completed' : (trx.status || 'N/A')}
                                                                 </span>
                                                             </td>
                                                             <td className={`px-4 py-3 text-sm font-medium text-right ${trx.transaction_type?.toLowerCase() === 'credit' ? 'text-green-600' : 'text-gray-900'}`}>
@@ -399,21 +459,37 @@ const CustomerDetails = () => {
                                                 ) : (
                                                     <tr>
                                                         <td colSpan={6} className="py-20">
-                                                            <Empty
-                                                                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                                                                description={
-                                                                    <div className="space-y-1">
-                                                                        <p className="text-gray-500 font-medium">No transactions found</p>
-                                                                        <p className="text-gray-400 text-xs text-center">This customer hasn't performed any transactions yet.</p>
-                                                                    </div>
-                                                                }
-                                                            />
+                                                            {isTrxLoading ? (
+                                                                <div className="flex justify-center py-4"><Spin /></div>
+                                                            ) : (
+                                                                <Empty
+                                                                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                                                                    description={
+                                                                        <div className="space-y-1">
+                                                                            <p className="text-gray-500 font-medium">No transactions found</p>
+                                                                            <p className="text-gray-400 text-xs text-center">This customer hasn't performed any transactions yet.</p>
+                                                                        </div>
+                                                                    }
+                                                                />
+                                                            )}
                                                         </td>
                                                     </tr>
                                                 )}
                                             </tbody>
                                         </table>
                                     </div>
+                                    {transactionsResponse?.data?.totalCount && transactionsResponse.data.totalCount > pageSize && (
+                                        <div className="mt-6 flex justify-end">
+                                            <Pagination
+                                                current={currentPage}
+                                                total={transactionsResponse.data.totalCount}
+                                                pageSize={pageSize}
+                                                onChange={(page) => setCurrentPage(page)}
+                                                showSizeChanger={false}
+                                                size="small"
+                                            />
+                                        </div>
+                                    )}
                                 </div>
                             )}
 

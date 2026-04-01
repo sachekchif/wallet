@@ -579,11 +579,11 @@ const RecentTransactionsTable = ({
                     </div>
                   </td>
                   <td className="px-6 py-5 whitespace-nowrap">
-                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${transaction.status?.toLowerCase() === "successful"
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${transaction.status?.toLowerCase() === "successful" || "walletTreated"
                       ? "bg-green-50 text-green-700"
                       : "bg-red-50 text-red-700"
                       }`}>
-                      {transaction.status || "N/A"}
+                      {transaction.status == "walletTreated" || "walletcompleted" ? "Completed" : transaction.status || "N/A"}
                     </span>
                   </td>
                   <td className="px-6 py-5 whitespace-nowrap">
