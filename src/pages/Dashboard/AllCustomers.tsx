@@ -5,7 +5,7 @@ import { FaFileInvoiceDollar } from "react-icons/fa6";
 import { FiRefreshCcw, FiX, FiPlus, FiCopy } from "react-icons/fi";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
-import { Button, Select, Space, message, Badge, notification } from "antd";
+import { Button, Select, Space, message, notification } from "antd";
 import FilterModal from "../../components/common/FilterModal";
 import AddCustomerModal from "../../components/Dashboard/AddCustomerModal";
 import { useFetchCustomersQuery, useCreateCustomerMutation, useFetchCustomerQuery } from "../../store/api/customersApi";
