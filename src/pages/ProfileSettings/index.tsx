@@ -17,7 +17,7 @@ export const AccountSettingsPage = () => {
   const userProfileInfo = profileData ? {
     fullName: profileData.userInfo.fullName,
     email: profileData.userInfo.email,
-    phone: '',
+    phone: orgKycData?.phone_number || '',
     role: profileData.userRoleInfo.roleName,
     department: '',
     kycStatus: orgKycResponse?.statusCode === "96" ? 'unverified' : 'verified' as any
@@ -27,7 +27,12 @@ export const AccountSettingsPage = () => {
     {
       key: '1',
       label: 'User Profile',
-      children: <UserProfileSection initialValues={userProfileInfo} loading={loading.business} />,
+      children: (
+        <UserProfileSection 
+          initialValues={userProfileInfo} 
+          pageLoading={loading.page}
+        />
+      ),
     },
     {
       key: '3',
@@ -40,16 +45,19 @@ export const AccountSettingsPage = () => {
           kycData={orgKycData}
         />
       ),
-    },
+    }
   ];
 
   return (
-    <div className="px-6">
+    <div className="p-6">
       <div className="mb-6">
-        <h3 className=" text-xl font-medium tracking-wide">Settings</h3>
-        <p className="text-sm text-gray-600">Manage your personal profile and account security settings.</p>
+        <h1 className="text-2xl font-semibold text-gray-900">Account Settings</h1>
+        <p className="text-gray-500">Manage your profile and business information</p>
       </div>
-      <Tabs defaultActiveKey="1" items={items} />
+      
+      <div className="bg-white rounded-lg shadow-sm">
+        <Tabs defaultActiveKey="1" items={items} className="px-6 pb-6" />
+      </div>
     </div>
   );
 };

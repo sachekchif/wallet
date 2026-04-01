@@ -140,8 +140,9 @@ const AccountCard = ({
 
 
   // Format balance with smaller decimal part
-  const formatBalance = (amount: number) => {
-    const parts = amount.toFixed(2).split('.');
+  const formatBalance = (amount: number | string) => {
+    const numAmount = Number(amount || 0);
+    const parts = numAmount.toFixed(2).split('.');
     return (
       <>
         <span className="text-3xl">₦{parseInt(parts[0]).toLocaleString()}</span>
@@ -205,11 +206,11 @@ const AccountCard = ({
 
 // Flow Card Component - Updated version
 interface FlowCardProps {
-  inflowCount: number;
-  outflowCount: number;
+  inflowAmount: number;
+  outflowAmount: number;
 }
 
-const FlowCard = ({ inflowCount, outflowCount }: FlowCardProps) => {
+const FlowCard = ({ inflowAmount, outflowAmount }: FlowCardProps) => {
   const [activeTab, setActiveTab] = useState<"inflow" | "outflow">("inflow");
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -286,11 +287,13 @@ const FlowCard = ({ inflowCount, outflowCount }: FlowCardProps) => {
         </div>
       </div>
 
-      {/* Transaction Count Display */}
+      {/* Transaction Amount Display */}
       <div>
         <div className="font-bold text-gray-900">
           <div className="text-3xl">
-            {activeTab === "inflow" ? inflowCount.toLocaleString() : outflowCount.toLocaleString()}
+            ₦{activeTab === "inflow" ? 
+              Number(inflowAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 
+              Number(outflowAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </div>
         </div>
         <div className="text-sm text-gray-600 mt-2 flex items-center gap-1">
@@ -375,8 +378,9 @@ const TransactionTable = ({
     }
   };
 
-  const formatTransactionAmount = (amount: number, transactionType: string) => {
-    const parts = amount.toFixed(2).split('.');
+  const formatTransactionAmount = (amount: number | string, transactionType: string) => {
+    const numAmount = Number(amount || 0);
+    const parts = numAmount.toFixed(2).split('.');
     const formatted = (
       <div className="flex items-baseline">
         <span className="text-sm">₦</span>
@@ -476,8 +480,9 @@ const RecentTransactionsTable = ({
   transactions,
 }: RecentTransactionsTableProps) => {
   const navigate = useNavigate();
-  const formatAmount = (amount: number, type: "credit" | "debit") => {
-    const parts = amount.toFixed(2).split('.');
+  const formatAmount = (amount: number | string, type: "credit" | "debit") => {
+    const numAmount = Number(amount || 0);
+    const parts = numAmount.toFixed(2).split('.');
     return (
       <div className={`flex items-baseline font-medium ${type === "credit" ? "text-green-600" : "text-red-600"}`}>
         <span className="text-sm mr-1">₦</span>
@@ -727,8 +732,8 @@ const WalletOverview = () => {
               />
 
               <FlowCard
-                inflowCount={dashboardStats?.totalInflowToday?.total_inflow_today || 0}
-                outflowCount={dashboardStats?.totalOutflowToday?.total_outflow_today || 0}
+                inflowAmount={dashboardStats?.totalInflowToday?.total_inflow_today || 0}
+                outflowAmount={dashboardStats?.totalOutflowToday?.total_outflow_today || 0}
               />
               <CustomersCard stats={customerStats} />
             </>

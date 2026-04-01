@@ -210,8 +210,9 @@ const Dashboard = () => {
   };
 
   // Format currency with large amount and small decimals
-  const formatCurrency = (amount: number): JSX.Element => {
-    const formatted = amount.toFixed(2);
+  const formatCurrency = (amount: number | string): JSX.Element => {
+    const numAmount = Number(amount || 0);
+    const formatted = numAmount.toFixed(2);
     const [dollars, cents] = formatted.split(".");
     const dollarsWithComma = parseInt(dollars, 10).toLocaleString("en-US");
 

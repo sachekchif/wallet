@@ -201,12 +201,12 @@ const KYCOnboardingPage = () => {
                         <div className="w-10 h-10 flex items-center justify-center">
                             <img src={SunLogo} alt="SunTrust Logo" className="w-full h-full object-contain" />
                         </div>
-                        <span className="text-xl font-bold tracking-tight">SunTrust KYC</span>
+                        <span className="text-xl font-medium tracking-tight">SunTrust KYC</span>
                     </div>
                 </div>
 
                 <div className="z-10 pb-10">
-                    <h2 className="text-3xl font-bold tracking-tight mb-4">Securely verify your business.</h2>
+                    <h2 className="text-3xl font-medium tracking-tight mb-4">Securely verify your business.</h2>
                     <p className="text-blue-200 text-lg">Provide the requested information to activate your account and gain full access to all merchant features.</p>
                 </div>
             </div>

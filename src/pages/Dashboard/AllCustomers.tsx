@@ -2,10 +2,10 @@ import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FaUserTag, FaSearch, FaFilter, FaPhone, FaEnvelope, FaExchangeAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { FaFileInvoiceDollar } from "react-icons/fa6";
-import { FiRefreshCcw, FiX, FiPlus } from "react-icons/fi";
+import { FiRefreshCcw, FiX, FiPlus, FiCopy } from "react-icons/fi";
 import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
-import { Button, Select, Space, message, Badge } from "antd";
+import { Button, Select, Space, message, Badge, notification } from "antd";
 import FilterModal from "../../components/common/FilterModal";
 import AddCustomerModal from "../../components/Dashboard/AddCustomerModal";
 import { useFetchCustomersQuery, useCreateCustomerMutation, useFetchCustomerQuery } from "../../store/api/customersApi";
@@ -85,7 +85,7 @@ const CustomerTable = ({
                                             <div className={`h-10 w-10 flex-shrink-0 rounded-full flex items-center justify-center text-white text-sm font-bold ${getAvatarBg(customer.id)}`}>{getInitials(customer.name)}</div>
                                             <div className="ml-4">
                                                 <div className="text-sm font-bold text-gray-900 leading-tight">{customer.name}</div>
-                                                <div className="text-[10px] text-gray-400 mt-0.5">ID: {customer.id}</div>
+                                                <div className="text-[10px] text-gray-400 mt-0.5">{customer.account_number}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -120,21 +120,22 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
     const { data: queryData } = useFetchCustomerQuery(customer?.id || "", { skip: !isOpen || !customer?.id });
     const { data: trxData, isFetching: isFetchingTrx } = useGetTransactionsQuery(customer?.id ? { customerId: customer.id } : undefined, { skip: !isOpen || !customer?.id });
 
-    const apiCustomer: any = queryData?.data;
-    const displayCustomer = apiCustomer ? {
-        id: apiCustomer.id || customer?.id,
-        name: apiCustomer.customer_Name || apiCustomer.business_Name || customer?.name,
-        email: apiCustomer.email || customer?.email,
-        phone: apiCustomer.phone_number || customer?.phone,
-        status: (apiCustomer.status?.toLowerCase() as Customer["status"]) || customer?.status || "active",
-        dateJoined: apiCustomer.date_time_created || customer?.dateJoined,
-        balance: apiCustomer.balance ?? 0,
-        address: apiCustomer.address || "N/A",
-        tier: apiCustomer.tier,
-        account_number: apiCustomer.account_number
-    } : { ...customer, balance: customer?.balance ?? 0 };
+    const details = queryData?.data?.customerDetails;
+    const transactions = queryData?.data?.customerTransactions || [];
 
-    const transactions = trxData?.data?.items || [];
+    const displayCustomer = details ? {
+        id: details.id || customer?.id,
+        name: details.customer_Name || details.business_Name || customer?.name,
+        email: details.email || customer?.email,
+        phone: details.phone_number || customer?.phone,
+        status: (details.status?.toLowerCase() as Customer["status"]) || customer?.status || "active",
+        dateJoined: details.date_time_created || customer?.dateJoined,
+        dateOfBirth: details.date_of_birth,
+        balance: details.balance ?? customer?.balance ?? 0,
+        address: details.address || customer?.address,
+        tier: details.tier || customer?.tier,
+        account_number: details.account_number || customer?.account_number
+    } : { ...customer, balance: customer?.balance ?? 0 };
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => { if (drawerRef.current && !drawerRef.current.contains(event.target as Node)) onClose(); };
@@ -161,10 +162,24 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                 <div className="flex-1 overflow-y-auto p-6 space-y-8">
                     <div className="flex items-center gap-4">
                         <img className="h-20 w-20 rounded-full border-4 border-white shadow-sm" src={`https://ui-avatars.com/api/?name=${displayCustomer.name}&background=random&color=fff&size=200`} alt={displayCustomer.name} />
-                        <div>
-                            <h3 className="text-xl font-medium text-gray-900">{displayCustomer.name}</h3>
-                            <p className="text-sm text-gray-500">Tier {displayCustomer.tier} • Member since {new Date(displayCustomer.dateJoined).toLocaleDateString()}</p>
-                            <Badge status={displayCustomer.status === 'active' ? 'success' : 'error'} text={(displayCustomer.status || 'ACTIVE').toUpperCase()} className="mt-2" />
+                        <div className="flex-1">
+                            <h3 className="text-xl font-bold text-gray-900">{displayCustomer.name}</h3>
+                            <div className="flex flex-col gap-0.5 mt-1">
+                                {displayCustomer.dateOfBirth && (
+                                    <p className="text-[11px] text-gray-400 italic">Born: {new Date(displayCustomer.dateOfBirth).toLocaleDateString()}</p>
+                                )}
+                                <p className="text-[11px] text-gray-500 font-medium tracking-tight">Account No: {displayCustomer.account_number}</p>
+                            </div>
+                            <div className="mt-3 flex items-center gap-2">
+                                <span className={`px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                                    displayCustomer.status === 'active' ? 'bg-green-100/80 text-green-700' : 'bg-red-100/80 text-red-700'
+                                }`}>
+                                    {displayCustomer.status || 'ACTIVE'}
+                                </span>
+                                <span className="px-2.5 py-0.5 rounded bg-blue-100/80 text-blue-700 text-[10px] font-bold uppercase tracking-wider">
+                                    Tier {displayCustomer.tier}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
@@ -177,7 +192,19 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                         <div className="p-4 bg-white rounded-xl border border-gray-100 shadow-sm relative overflow-hidden">
                             <FaUserTag className="absolute right-[-10px] top-[-10px] opacity-10 text-gray-400" size={50} />
                             <p className="text-[10px] text-gray-500 uppercase font-bold tracking-wider mb-1">Account Number</p>
-                            <p className="text-lg font-bold text-gray-900">{displayCustomer.account_number}</p>
+                            <div className="flex items-center justify-between">
+                                <p className="text-lg font-bold text-gray-900">{displayCustomer.account_number}</p>
+                                <button
+                                    onClick={() => {
+                                        navigator.clipboard.writeText(displayCustomer.account_number || "");
+                                        message.success("Account number copied!");
+                                    }}
+                                    className="p-1.5 hover:bg-gray-100 rounded-md transition-colors text-gray-400 hover:text-green-700"
+                                    title="Copy Account Number"
+                                >
+                                    <FiCopy size={14} />
+                                </button>
+                            </div>
                         </div>
                     </div>
 
@@ -186,12 +213,29 @@ const CustomerDrawer = ({ customer, isOpen, onClose }: { customer: Customer | nu
                         <div className="space-y-4">
                             <div className="flex items-center gap-3"><div className="h-9 w-9 bg-gray-50 rounded flex items-center justify-center text-gray-400"><FaEnvelope /></div><div><p className="text-xs text-gray-500">Email</p><p className="text-sm font-medium">{displayCustomer.email}</p></div></div>
                             <div className="flex items-center gap-3"><div className="h-9 w-9 bg-gray-50 rounded flex items-center justify-center text-gray-400"><FaPhone /></div><div><p className="text-xs text-gray-500">Phone</p><p className="text-sm font-medium">{displayCustomer.phone}</p></div></div>
+                            {displayCustomer.address && displayCustomer.address !== "N/A" && (
+                                <div className="flex items-center gap-3">
+                                    <div className="h-9 w-9 bg-gray-50 rounded flex items-center justify-center text-gray-400">
+                                        <FaSearch className="rotate-90" />
+                                    </div>
+                                    <div>
+                                        <p className="text-xs text-gray-500">Physical Address</p>
+                                        <p className="text-sm font-medium">{displayCustomer.address}</p>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
 
                     <div>
                         <div className="flex justify-between items-center mb-4">
                             <h4 className="text-sm font-bold text-gray-900 uppercase tracking-wider">Recent Transactions</h4>
+                            {transactions.length > 0 && (
+                                <button className="text-[10px] font-bold text-green-700 bg-green-50 px-3 py-1 rounded-full uppercase tracking-widest hover:bg-green-100 transition-colors flex items-center gap-1.5">
+                                    <FaFileInvoiceDollar size={10} />
+                                    Export Histroy
+                                </button>
+                            )}
                         </div>
                         <div className="border border-gray-100 rounded-xl overflow-hidden bg-white">
                             <table className="min-w-full divide-y divide-gray-100">
@@ -248,10 +292,36 @@ const AllCustomers = () => {
     const handleAddCustomerSubmit = async (values: any) => {
         try {
             await createCustomer(values).unwrap();
-            message.success("Customer added successfully!");
-            setIsAddModalOpen(false);
+            // We don't close the modal here anymore as the modal will show a success view
         } catch (error: any) {
-            message.error(error?.data?.message || "Failed to add customer.");
+            // Extract a readable error message
+            let errorMessage = error?.data?.message || "Failed to add customer. Please try again.";
+
+            // If there are detailed validation errors, format them
+            if (error?.data?.errors) {
+                const errorDetails = Object.entries(error.data.errors)
+                    .map(([field, messages]: [string, any]) => `${field}: ${Array.isArray(messages) ? messages.join(', ') : messages}`)
+                    .join('\n');
+
+                notification.error({
+                    message: error?.data?.title || "Validation Error",
+                    description: (
+                        <div className="text-xs whitespace-pre-wrap">
+                            {errorDetails || errorMessage}
+                        </div>
+                    ),
+                    placement: "topRight",
+                    duration: 6
+                });
+            } else {
+                notification.error({
+                    message: "Error",
+                    description: errorMessage,
+                    placement: "topRight"
+                });
+            }
+
+            throw error;
         }
     };
 
@@ -277,7 +347,7 @@ const AllCustomers = () => {
                 <Space wrap>
                     <Button icon={<FiRefreshCcw className={isFetching ? "animate-spin" : ""} />} onClick={() => refetch()} loading={isLoading}>Refresh</Button>
                     <Button type="primary" className="!bg-[#01491d] flex items-center gap-2" icon={<FiPlus />} onClick={() => setIsAddModalOpen(true)}>Add Customer</Button>
-                    <Button type="default" icon={<FaFileInvoiceDollar />} onClick={() => {}}>Export</Button>
+                    <Button type="default" icon={<FaFileInvoiceDollar />} onClick={() => { }}>Export</Button>
                 </Space>
             </div>
 

@@ -28,6 +28,7 @@ export const useAccountSettings = () => {
   const { data: orgData, isLoading: orgLoading, error: orgError } = useFetchOrganizationDetailsQuery();
   const { data: orgKycResponse, isLoading: orgKycLoading, error: orgKycError } = useFetchOrganizationKycQuery();
 
+
   const [businessInfo, setBusinessInfo] = useState<BusinessInfo>({
     businessName: '',
     contactName: '',
@@ -88,55 +89,51 @@ export const useAccountSettings = () => {
 
 
   const saveBusinessInfo = async (values: BusinessInfo) => {
-    setLoading({ ...loading, business: true });
+    setLoading(prev => ({ ...prev, business: true }));
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 1000));
       console.log('Business info saved:', values);
     } finally {
-      setLoading({ ...loading, business: false });
+      setLoading(prev => ({ ...prev, business: false }));
     }
   };
 
   const toggle2FA = async (enabled: boolean) => {
-    setLoading({ ...loading, security: true });
+    setLoading(prev => ({ ...prev, security: true }));
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 800));
       setSecuritySettings({ ...securitySettings, twoFactorEnabled: enabled });
     } finally {
-      setLoading({ ...loading, security: false });
+      setLoading(prev => ({ ...prev, security: false }));
     }
   };
 
   const regenerateBackupCodes = async () => {
-    setLoading({ ...loading, security: true });
+    setLoading(prev => ({ ...prev, security: true }));
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 800));
       message.info('New backup codes generated: ABC123, DEF456, GHI789');
     } finally {
-      setLoading({ ...loading, security: false });
+      setLoading(prev => ({ ...prev, security: false }));
     }
   };
 
   const upgradePlan = async () => {
-    setLoading({ ...loading, billing: true });
+    setLoading(prev => ({ ...prev, billing: true }));
     try {
       // Simulate API call
       await new Promise(resolve => setTimeout(resolve, 800));
       message.success('Upgraded to Pro plan!');
     } finally {
-      setLoading({ ...loading, billing: false });
+      setLoading(prev => ({ ...prev, billing: false }));
     }
   };
 
   const updatePaymentMethod = async () => {
     message.info('Redirecting to payment method update');
-  };
-
-  const viewInvoices = async () => {
-    message.info('Showing invoice history');
   };
 
   return {
@@ -145,17 +142,17 @@ export const useAccountSettings = () => {
     billingInfo,
     loading: {
       ...loading,
-      business: profileLoading || orgLoading || orgKycLoading || loading.business
+      business: loading.business,
+      page: profileLoading || orgLoading || orgKycLoading
     },
     saveBusinessInfo,
     toggle2FA,
     regenerateBackupCodes,
     upgradePlan,
     updatePaymentMethod,
-    viewInvoices,
     profileData: profileData?.data,
     orgData: orgData?.data,
-    orgKycData: orgKycResponse?.data,
+    orgKycData: orgKycResponse?.data?.data || orgKycResponse?.data,
     orgKycResponse: orgKycResponse
   };
 };

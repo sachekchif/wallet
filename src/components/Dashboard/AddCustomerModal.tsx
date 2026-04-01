@@ -1,4 +1,6 @@
-import { Modal, Form, Input, Button, Row, Col, DatePicker } from "antd";
+import React, { useState } from "react";
+import { Modal, Form, Input, Button, Row, Col, DatePicker, Result } from "antd";
+import { CheckCircleFilled } from "@ant-design/icons";
 
 interface AddCustomerModalProps {
     isOpen: boolean;
@@ -9,154 +11,241 @@ interface AddCustomerModalProps {
 
 const AddCustomerModal: React.FC<AddCustomerModalProps> = ({ isOpen, onClose, onSubmit, isLoading = false }) => {
     const [form] = Form.useForm();
+    const [isSuccess, setIsSuccess] = useState(false);
+    const [currentStep, setCurrentStep] = useState(1);
 
-    const handleSubmit = (values: any) => {
-        onSubmit({
-            ...values,
-            dateOfBirth: values.dateOfBirth?.format("YYYY-MM-DD")
-        });
+    const handleNext = async () => {
+        try {
+            // Validate only the fields in Step 1
+            await form.validateFields(["firstName", "lastName", "middleName", "dateOfBirth", "email", "phoneNumber"]);
+            setCurrentStep(2);
+        } catch (error) {
+            console.error("Step 1 validation failed", error);
+        }
+    };
+
+    const handleBack = () => {
+        setCurrentStep(1);
+    };
+
+    const handleSubmit = async (values: any) => {
+        try {
+            await onSubmit({
+                ...values,
+                dateOfBirth: values.dateOfBirth?.format("YYYY-MM-DD")
+            });
+            setIsSuccess(true);
+        } catch (error) {
+            // Error handling is managed by parent onSubmit
+        }
+    };
+
+    const handleClose = () => {
+        setIsSuccess(false);
+        setCurrentStep(1);
+        form.resetFields();
+        onClose();
     };
 
     return (
         <Modal
-            title="Add New Customer"
+            title={!isSuccess ? (
+                <div className="flex flex-col gap-1">
+                    <span className="text-lg font-bold">Add New Customer</span>
+                    <div className="flex items-center gap-2 mt-2">
+                        <div className={`h-1.5 flex-1 rounded-full ${currentStep >= 1 ? 'bg-green-600' : 'bg-gray-100'}`} />
+                        <div className={`h-1.5 flex-1 rounded-full ${currentStep >= 2 ? 'bg-green-600' : 'bg-gray-100'}`} />
+                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-2">Step {currentStep}/2</span>
+                    </div>
+                </div>
+            ) : "Registration Complete"}
             open={isOpen}
-            onCancel={onClose}
+            onCancel={handleClose}
             footer={null}
-            width={700}
+            width={600}
             destroyOnClose
             centered
+            className="add-customer-modal"
         >
-            <Form
-                form={form}
-                layout="vertical"
-                onFinish={handleSubmit}
-                className="mt-4"
-            >
-                <Row gutter={16}>
-                    <Col span={12}>
-                        <Form.Item
-                            name="firstName"
-                            label="First Name"
-                            rules={[{ required: true, message: "Please enter first name" }]}
-                        >
-                            <Input placeholder="Enter first name" />
-                        </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                        <Form.Item
-                            name="lastName"
-                            label="Last Name"
-                            rules={[{ required: true, message: "Please enter last name" }]}
-                        >
-                            <Input placeholder="Enter last name" />
-                        </Form.Item>
-                    </Col>
-                </Row>
-
-                <Row gutter={16}>
-                    <Col span={12}>
-                        <Form.Item
-                            name="middleName"
-                            label="Middle Name"
-                        >
-                            <Input placeholder="Enter middle name (optional)" />
-                        </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                        <Form.Item
-                            name="dateOfBirth"
-                            label="Date of Birth"
-                            rules={[{ required: true, message: "Please select date of birth" }]}
-                        >
-                            <DatePicker className="w-full" format="YYYY-MM-DD" placeholder="Select date of birth" />
-                        </Form.Item>
-                    </Col>
-                </Row>
-
-                <Row gutter={16}>
-                    <Col span={12}>
-                        <Form.Item
-                            name="email"
-                            label="Email Address"
-                            rules={[
-                                { required: true, message: "Please enter email address" },
-                                { type: "email", message: "Please enter a valid email" }
-                            ]}
-                        >
-                            <Input placeholder="Enter email address" />
-                        </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                        <Form.Item
-                            name="phoneNumber"
-                            label="Phone Number"
-                            rules={[{ required: true, message: "Please enter phone number" }]}
-                        >
-                            <Input placeholder="Enter phone number" />
-                        </Form.Item>
-                    </Col>
-                </Row>
-
-                <Row gutter={16}>
-                    <Col span={12}>
-                        <Form.Item
-                            name="bvn"
-                            label="BVN"
-                            rules={[{ required: true, message: "Please enter BVN" }]}
-                        >
-                            <Input placeholder="Enter Bank Verification Number" />
-                        </Form.Item>
-                    </Col>
-                    <Col span={12}>
-                        <Form.Item
-                            name="businessName"
-                            label="Business Name"
-                        >
-                            <Input placeholder="Enter business name (optional)" />
-                        </Form.Item>
-                    </Col>
-                </Row>
-
-                <Row gutter={16}>
-                    <Col span={8}>
-                        <Form.Item
-                            name="street"
-                            label="Street Address"
-                            rules={[{ required: true, message: "Please enter street address" }]}
-                        >
-                            <Input placeholder="Enter street" />
-                        </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                        <Form.Item
-                            name="lga"
-                            label="LGA"
-                            rules={[{ required: true, message: "Please enter LGA" }]}
-                        >
-                            <Input placeholder="Enter LGA" />
-                        </Form.Item>
-                    </Col>
-                    <Col span={8}>
-                        <Form.Item
-                            name="state"
-                            label="State"
-                            rules={[{ required: true, message: "Please enter state" }]}
-                        >
-                            <Input placeholder="Enter state" />
-                        </Form.Item>
-                    </Col>
-                </Row>
-
-                <div className="flex justify-end gap-3 mt-6">
-                    <Button onClick={onClose}>
-                        Cancel
-                    </Button>
-                    <Button type="primary" htmlType="submit" className="!bg-[#01491d]" loading={isLoading}>
-                        Add Customer
-                    </Button>
+            {isSuccess ? (
+                <div className="py-8">
+                    <Result
+                        status="success"
+                        icon={<CheckCircleFilled className="text-6xl text-green-600" />}
+                        title={<span className="text-2xl font-bold text-gray-900">Customer Added Successfully!</span>}
+                        subTitle={
+                            <div className="text-gray-500 max-w-sm mx-auto">
+                                The new customer has been registered in the system and can now begin transactions.
+                            </div>
+                        }
+                        extra={[
+                            <Button
+                                type="primary"
+                                key="close"
+                                onClick={handleClose}
+                                className="!bg-[#01491d] h-12 px-12 rounded-xl text-lg font-semibold border-none"
+                            >
+                                Done
+                            </Button>
+                        ]}
+                    />
                 </div>
-            </Form>
+            ) : (
+                <Form
+                    form={form}
+                    layout="vertical"
+                    onFinish={handleSubmit}
+                    className="mt-6"
+                    requiredMark={false}
+                >
+                    <div className="max-h-[60vh] md:max-h-none overflow-y-auto overflow-x-hidden px-1 mb-8">
+                        <div className={currentStep === 1 ? "space-y-4 animate-in fade-in duration-300" : "hidden"}>
+                            <h4 className="text-xs font-normal tracking-wider mb-4 text-gray-400 uppercase tracking-widest">Personal Information</h4>
+                            <Row gutter={[16, 0]}>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="firstName"
+                                        label={<span className="text-xs font-semibold text-gray-600">First Name</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter first name" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="lastName"
+                                        label={<span className="text-xs font-semibold text-gray-600">Last Name</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter last name" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="middleName"
+                                        label={<span className="text-xs font-semibold text-gray-600">Middle Name</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter middle name" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="dateOfBirth"
+                                        label={<span className="text-xs font-semibold text-gray-600">Date of Birth</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <DatePicker className="w-full h-10 sm:h-12 rounded-lg" format="YYYY-MM-DD" placeholder="Select date" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="email"
+                                        label={<span className="text-xs font-semibold text-gray-600">Email Address</span>}
+                                        rules={[
+                                            { required: true, message: "Required" },
+                                            { type: "email", message: "Invalid email" }
+                                        ]}
+                                    >
+                                        <Input placeholder="Enter email address" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="phoneNumber"
+                                        label={<span className="text-xs font-semibold text-gray-600">Phone Number</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter phone number" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </div>
+
+                        <div className={currentStep === 2 ? "space-y-4 animate-in fade-in duration-300" : "hidden"}>
+                            <h4 className="text-xs font-medium tracking-widest mb-4">Verification & Physical Address</h4>
+                            <Row gutter={[16, 0]}>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="bvn"
+                                        label={<span className="text-xs font-semibold text-gray-600">BVN</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter verification number" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="businessName"
+                                        label={<span className="text-xs font-semibold text-gray-400 italic">Business Name (optional)</span>}
+                                    >
+                                        <Input placeholder="Enter business name" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24}>
+                                    <Form.Item
+                                        name="street"
+                                        label={<span className="text-xs font-semibold text-gray-600">Street Address</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter full street address" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="lga"
+                                        label={<span className="text-xs font-semibold text-gray-600">LGA</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter LGA" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                                <Col xs={24} md={12}>
+                                    <Form.Item
+                                        name="state"
+                                        label={<span className="text-xs font-semibold text-gray-600">State</span>}
+                                        rules={[{ required: true, message: "Required" }]}
+                                    >
+                                        <Input placeholder="Enter state" className="h-10 sm:h-12 rounded-lg" />
+                                    </Form.Item>
+                                </Col>
+                            </Row>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-3 pt-4 border-t border-gray-100">
+                        {currentStep === 1 ? (
+                            <Button onClick={handleClose} className="h-12 px-8 rounded-lg font-medium border-gray-200">
+                                Cancel
+                            </Button>
+                        ) : (
+                            <Button onClick={handleBack} className="h-12 px-8 rounded-lg font-medium border-gray-200">
+                                Back
+                            </Button>
+                        )}
+
+                        {currentStep === 1 ? (
+                            <Button
+                                type="primary"
+                                onClick={handleNext}
+                                className="!bg-[#01491d] h-12 px-12 rounded-lg font-semibold border-none ml-auto"
+                            >
+                                Next
+                            </Button>
+                        ) : (
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                className="!bg-[#01491d] h-12 px-12 rounded-lg font-semibold border-none ml-auto"
+                                loading={isLoading}
+                                disabled={isLoading}
+                            >
+                                {isLoading ? "Saving..." : "Add Customer"}
+                            </Button>
+                        )}
+                    </div>
+                </Form>
+            )}
         </Modal>
     );
 };

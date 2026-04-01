@@ -107,29 +107,29 @@ const CustomerDetails = () => {
         <div className="px-6 space-y-6 min-h-screen bg-transparent">
             {/* Header / Nav */}
             <div className="flex items-center justify-between">
-                <div className="flex items-start gap-4">
+                <div className="flex items-start gap-2 md:gap-4">
                     <button
                         onClick={() => navigate(-1)}
-                        className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-600"
+                        className="p-1 md:p-2 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-600"
                     >
                         <FaArrowLeft />
                     </button>
                     <div>
-                        <h1 className="text-2xl font-medium text-gray-900">Customer Details</h1>
-                        <p className="text-sm text-gray-500">View and manage customer wallet information</p>
+                        <h1 className="text-md md:text-2xl font-medium text-gray-900">Customer Details</h1>
+                        <p className="text-xs md:text-sm text-gray-500">View and manage customer wallet information</p>
                     </div>
                 </div>
                 <div className="flex gap-3">
-                    <button className="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg font-medium hover:bg-red-100 transition-colors">
+                    <button className="flex text-sm items-center gap-2 px-1 md:px-2 py-1 md:py-2 bg-red-50 text-red-700 border border-red-200 rounded-lg font-medium hover:bg-red-100 transition-colors">
                         <FaBan />
-                        <span>Block Wallet</span>
+                        <span className="hidden md:block">Block Wallet</span>
                     </button>
                     <button
                         onClick={handleExportStatement}
-                        className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                        className="flex items-center gap-2 px-1 md:px-2 py-1 md:py-2 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
                     >
                         <FiDownload />
-                        <span>Export Statement</span>
+                        <span className='hidden md:block'>Export Statement</span>
                     </button>
                 </div>
             </div>
@@ -161,11 +161,11 @@ const CustomerDetails = () => {
                             <div className="w-full grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 text-left">
                                 <div>
                                     <p className="text-xs text-gray-500 mb-1">Wallet Balance</p>
-                                    <p className="text-lg font-bold text-gray-900">₦{customer.balance.toLocaleString()}</p>
+                                    <p className="text-lg font-bold text-gray-900">₦{Number(customer.balance || 0).toLocaleString()}</p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-500 mb-1">Total Volume</p>
-                                    <p className="text-lg font-bold text-gray-900">₦{customer.totalVolume.toLocaleString()}</p>
+                                    <p className="text-lg font-bold text-gray-900">₦{Number(customer.totalVolume || 0).toLocaleString()}</p>
                                 </div>
                             </div>
                         </div>
