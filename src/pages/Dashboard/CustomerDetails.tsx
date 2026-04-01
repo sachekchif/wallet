@@ -7,6 +7,7 @@ import logo from "../../assets/images/logo-green.png";
 import { useFetchCustomerQuery } from "../../store/api/customersApi";
 import { useGetTransactionsQuery, useLazyGetTransactionsQuery } from "../../store/api/transactionsApi";
 import { Spin, Result, Button, Empty, Pagination, notification } from "antd";
+import StatementDownloadModal from "../../components/Transactions/StatementDownloadModal";
 
 // Reuse interfaces (in a real app these would be shared)
 interface Customer {
@@ -30,6 +31,7 @@ interface Customer {
     rating?: number;
     account_number?: string;
 }
+
 const CustomerDetails = () => {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -38,7 +40,8 @@ const CustomerDetails = () => {
     const [isExporting, setIsExporting] = useState(false);
     const [isReceiptLoading, setIsReceiptLoading] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
-    const pageSize = 10;
+    const [pageSize, setPageSize] = useState(10);
+    const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
 
     const handleCopyAccount = (num: string) => {
         navigator.clipboard.writeText(num);
@@ -95,47 +98,42 @@ const CustomerDetails = () => {
         rating: apiCustomer.rating || 0
     };
 
-    const handleExportStatement = async () => {
+    const handleExportStatement = async (type: 'current' | 'full') => {
         setIsExporting(true);
         const notificationKey = 'export_progress';
-        
+
         notification.open({
             key: notificationKey,
             message: 'Preparing Statement',
-            description: 'Fetching transaction history...',
-            duration: 0, 
+            description: type === 'full' ? 'Fetching full transaction history...' : 'Gathering current page data...',
+            duration: 0,
             placement: 'bottomRight'
         });
 
         try {
-            let allTransactions: any[] = [];
-            let page = 1;
-            const size = 100; // Efficient batch size
-            let totalPages = 1;
+            let dataToExport: any[] = [];
 
-            do {
-                if (totalPages > 1) {
-                    notification.open({
-                        key: notificationKey,
-                        message: 'Downloading Data',
-                        description: `Fetching page ${page} of ${totalPages}...`,
-                        duration: 0
-                    });
-                }
+            if (type === 'full') {
+                let page = 1;
+                const size = 100;
+                let totalPages = 1;
 
-                const result = await transactionsTrigger({ 
-                    customerId: id, 
-                    page: page, 
-                    pageSize: size 
-                }).unwrap();
+                do {
+                    const result = await transactionsTrigger({
+                        customerId: id,
+                        page: page,
+                        pageSize: size
+                    }).unwrap();
 
-                if (result?.data?.items) {
-                    allTransactions = [...allTransactions, ...result.data.items];
-                    totalPages = result.data.totalPages;
-                }
-                
-                page++;
-            } while (page <= totalPages);
+                    if (result?.data?.items) {
+                        dataToExport = [...dataToExport, ...result.data.items];
+                        totalPages = result.data.totalPages;
+                    }
+                    page++;
+                } while (page <= totalPages);
+            } else {
+                dataToExport = transactionsResponse?.data?.items || [];
+            }
 
             notification.success({
                 key: notificationKey,
@@ -144,12 +142,12 @@ const CustomerDetails = () => {
                 duration: 4
             });
 
-            await exportStatementToPDF(customer, allTransactions, logo);
+            await exportStatementToPDF(customer, dataToExport, logo);
         } catch (error) {
             notification.error({
                 key: notificationKey,
                 message: 'Export Failed',
-                description: 'There was an error fetching the full transaction history. Please try again.',
+                description: 'There was an error fetching the transaction history. Please try again.',
                 duration: 5
             });
         } finally {
@@ -199,14 +197,13 @@ const CustomerDetails = () => {
                     </div>
                 </div>
                 <div className="flex gap-3">
-
                     <button
-                        onClick={handleExportStatement}
+                        onClick={() => setIsDownloadModalOpen(true)}
                         disabled={isExporting}
                         className="flex items-center gap-2 px-1 md:px-2 py-1 md:py-2 bg-white border border-gray-200 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors disabled:opacity-50"
                     >
                         {isExporting ? <div className="h-4 w-4 border-2 border-green-800 border-t-transparent animate-spin rounded-full"></div> : <FiDownload />}
-                        <span className='hidden md:block'>Export Statement</span>
+                        <span className='hidden md:block'>Download All Transactions Statement</span>
                     </button>
                 </div>
             </div>
@@ -238,9 +235,6 @@ const CustomerDetails = () => {
                                 <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-semibold rounded-full uppercase">
                                     {customer.status}
                                 </span>
-                                {/* <div className="flex items-center gap-1 text-amber-500 text-sm font-medium">
-                                    <FaStar /> <span>{customer.rating}</span>
-                                </div> */}
                             </div>
 
                             <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-gray-100 pt-6 text-left">
@@ -265,7 +259,7 @@ const CustomerDetails = () => {
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-500">Email Address</p>
-                                    <p className="text-sm font-medium text-gray-900">{customer.email}</p>
+                                    <p className="text-sm font-medium text-gray-900 text-wrap">{customer.email}</p>
                                 </div>
                             </div>
                             <div className="flex items-center gap-3">
@@ -408,13 +402,13 @@ const CustomerDetails = () => {
                                 <div className="space-y-4">
                                     <div className="flex justify-between items-center">
                                         <h3 className="text-xl font-medium text-gray-900">Transaction History</h3>
-                                        <button 
+                                        <button
                                             className="px-3 py-1 bg-green-50 text-green-700 rounded-lg text-xs font-semibold hover:bg-green-100 flex items-center gap-1 disabled:opacity-50"
-                                            onClick={handleExportStatement}
+                                            onClick={() => setIsDownloadModalOpen(true)}
                                             disabled={isExporting}
                                         >
                                             {isExporting ? <div className="h-3 w-3 border-2 border-green-700 border-t-transparent animate-spin rounded-full"></div> : <FiDownload />}
-                                            Export Statement
+                                            Download All Transactions Statement
                                         </button>
                                     </div>
                                     <div className="overflow-x-auto rounded-lg border border-gray-200">
@@ -424,7 +418,7 @@ const CustomerDetails = () => {
                                                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
                                                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
                                                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
-                                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Method</th>
+                                                    <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
                                                     <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
                                                     <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Amount</th>
                                                 </tr>
@@ -445,7 +439,7 @@ const CustomerDetails = () => {
                                                                 </div>
                                                             </td>
                                                             <td className="px-4 py-3 text-sm text-gray-600 max-w-[200px] truncate" title={trx.narration}>{trx.narration || 'No Narration'}</td>
-                                                            <td className="px-4 py-3 text-sm text-gray-500 text-center">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
+                                                            <td className="px-4 py-3 text-sm text-gray-500">{trx.date_created_time ? new Date(trx.date_created_time).toLocaleDateString() : 'N/A'}</td>
                                                             <td className="px-4 py-3">
                                                                 <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusBadge(trx.status || 'pending')}`}>
                                                                     {(trx.status === 'walletTreated' || trx.status === 'walletCompleted') ? 'Completed' : (trx.status || 'N/A')}
@@ -478,14 +472,18 @@ const CustomerDetails = () => {
                                             </tbody>
                                         </table>
                                     </div>
-                                    {transactionsResponse?.data?.totalCount && transactionsResponse.data.totalCount > pageSize && (
+                                    {transactionsResponse?.data?.totalCount && transactionsResponse.data.totalCount > 0 && (
                                         <div className="mt-6 flex justify-end">
                                             <Pagination
                                                 current={currentPage}
                                                 total={transactionsResponse.data.totalCount}
                                                 pageSize={pageSize}
-                                                onChange={(page) => setCurrentPage(page)}
-                                                showSizeChanger={false}
+                                                onChange={(page, size) => {
+                                                    setCurrentPage(page);
+                                                    setPageSize(size);
+                                                }}
+                                                showSizeChanger
+                                                pageSizeOptions={['10', '20', '50', '100']}
                                                 size="small"
                                             />
                                         </div>
@@ -502,6 +500,12 @@ const CustomerDetails = () => {
                     </div>
                 </div>
             </div>
+
+            <StatementDownloadModal
+                open={isDownloadModalOpen}
+                onClose={() => setIsDownloadModalOpen(false)}
+                onDownload={handleExportStatement}
+            />
         </div>
     );
 };

@@ -3,9 +3,8 @@ import { createPortal } from "react-dom";
 import { FaUserTag, FaSearch, FaPhone, FaEnvelope, FaExchangeAlt, FaArrowUp, FaArrowDown } from "react-icons/fa";
 import { FaFileInvoiceDollar } from "react-icons/fa6";
 import { FiRefreshCcw, FiX, FiPlus, FiCheck, FiCopy } from "react-icons/fi";
-import { IoIosArrowBack, IoIosArrowForward } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
-import { Button, Select, Space, notification } from "antd";
+import { Button, Select, Space, notification, Pagination } from "antd";
 import FilterModal from "../../components/common/FilterModal";
 import AddCustomerModal from "../../components/Dashboard/AddCustomerModal";
 import { useFetchCustomersQuery, useCreateCustomerMutation, useFetchCustomerQuery } from "../../store/api/customersApi";
@@ -33,8 +32,7 @@ const CustomerTable = ({
     page,
     pageSize,
     totalCount,
-    onNextPage,
-    onPrevPage
+    onPageChange
 }: any) => {
 
     return (
@@ -80,8 +78,8 @@ const CustomerTable = ({
                                         </div>
                                     </td>
                                     <td className="px-2 sm:px-6 py-5 whitespace-nowrap">
-                                        <div className="text-[10px] sm:text-sm text-gray-400">{customer.email}</div>
-                                        <div className="text-[9px] sm:text-[11px] text-gray-300">{customer.phone}</div>
+                                        <div className="text-[10px] sm:text-sm text-black">{customer.email}</div>
+                                        <div className="text-[9px] sm:text-[11px] text-gray-700">{customer.phone}</div>
                                     </td>
                                     <td className="px-2 sm:px-6 py-5 whitespace-nowrap font-medium">
                                         <div className="text-[10px] sm:text-sm text-gray-900">₦{Number(customer.current_balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
@@ -98,13 +96,24 @@ const CustomerTable = ({
                     </tbody>
                 </table>
             </div>
-            <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between bg-gray-50 text-sm text-gray-500">
-                <div>Showing <span className="font-medium">{(page - 1) * pageSize + 1}</span> - <span className="font-medium">{Math.min(page * pageSize, totalCount)}</span> of <span className="font-medium">{totalCount}</span></div>
-                <div className="flex gap-2">
-                    <button className="p-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50" onClick={onPrevPage} disabled={page === 1}><IoIosArrowBack /></button>
-                    <button className="p-2 border border-gray-300 rounded-lg hover:bg-white disabled:opacity-50" onClick={onNextPage} disabled={page * pageSize >= totalCount}><IoIosArrowForward /></button>
+            {totalCount > 0 && (
+                <div className="px-6 py-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-4 bg-gray-50 text-sm text-gray-500">
+                    <div>
+                        Showing <span className="font-medium text-gray-900">{((page - 1) * pageSize) + 1}</span> to <span className="font-medium text-gray-900">{Math.min(page * pageSize, totalCount)}</span> of <span className="font-medium text-gray-900">{totalCount.toLocaleString()}</span> customers
+                    </div>
+                    <Pagination
+                        current={page}
+                        total={totalCount}
+                        pageSize={pageSize}
+                        onChange={(p, s) => onPageChange(p, s)}
+                        showSizeChanger
+                        showQuickJumper
+                        pageSizeOptions={['10', '20', '50', '100']}
+                        size="small"
+                        className="custom-pagination"
+                    />
                 </div>
-            </div>
+            )}
         </div>
     );
 };
@@ -285,8 +294,8 @@ const AllCustomers = () => {
     const [isFilterModalOpen, setIsFilterModalOpen] = useState(false);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
-    const pageSize = 10;
 
     useEffect(() => {
         const handleResize = () => setIsMobile(window.innerWidth < 768);
@@ -348,7 +357,7 @@ const AllCustomers = () => {
 
     const customers: Customer[] = (customersData?.data?.items || []).map((c: any) => ({
         id: c.id,
-        name: c.business_Name || "N/A",
+        name: c.business_Name || c.customer_Name || "N/A",
         account_number: c.account_number || "N/A",
         email: c.email || "N/A",
         phone: c.phone_number || "N/A",
@@ -402,8 +411,10 @@ const AllCustomers = () => {
                 page={page}
                 pageSize={pageSize}
                 totalCount={customersData?.data?.totalCount || 0}
-                onNextPage={() => setPage(prev => prev + 1)}
-                onPrevPage={() => setPage(prev => Math.max(1, prev - 1))}
+                onPageChange={(p: number, s: number) => {
+                    setPage(p);
+                    setPageSize(s);
+                }}
             />
 
             <CustomerDrawer customer={selectedCustomer} isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />

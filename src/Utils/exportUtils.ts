@@ -15,6 +15,14 @@ interface Transaction {
         name?: string;
         email?: string;
     };
+    sender?: {
+        name: string;
+        account: string;
+    };
+    receiver?: {
+        name: string;
+        account: string;
+    };
     originator_account_name?: string;
     type?: string;
     transaction_type?: string;
@@ -281,12 +289,29 @@ export const downloadReceipt = async (
         doc.line(margin, y, rightX, y);
     };
 
-    const drawRow = (label: string, value: string, y: number) => {
+    const drawRow = (label: string, value: string, y: number): number => {
         doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
         doc.setTextColor(100);
         doc.text(label, margin, y);
+        
+        doc.setFont('helvetica', 'normal');
         doc.setTextColor(0);
-        doc.text(value, rightX, y, { align: 'right' });
+        
+        // Wrap text to fit in the available width
+        // labelWidth (approx 30) + valueWidth (approx 130) = 160. Margin is 15.
+        // pageWidth is 210. 210 - 2*15 = 180.
+        const labelWidth = 40;
+        const maxWidth = pageWidth - (margin * 2) - labelWidth;
+        const lines = doc.splitTextToSize(String(value || 'N/A'), maxWidth);
+        
+        // Draw each line aligned to the right
+        lines.forEach((line: string, index: number) => {
+            doc.text(line, rightX, y + (index * 6), { align: 'right' });
+        });
+        
+        // Return height taken (at least 7, or more if multiline)
+        return Math.max(7, lines.length * 6);
     };
 
     // Load logo asynchronously
@@ -364,19 +389,34 @@ export const downloadReceipt = async (
     drawDivider(currentY);
     currentY += 8;
 
-    // Payer information
+    // Sender Information
     doc.setFontSize(11);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(100);
-    doc.text('Payer Information', margin, currentY);
+    doc.text('Sender Details', margin, currentY);
     currentY += 8;
 
-    const payerName = transaction.customer?.name || transaction.originator_account_name || 'N/A';
-    const payerEmail = transaction.customer?.email || 'N/A';
-    drawRow('Customer', payerName, currentY);
-    currentY += 7;
-    drawRow('Email', payerEmail, currentY);
-    currentY += 10;
+    const senderName = transaction.sender?.name || transaction.customer?.name || transaction.originator_account_name || 'N/A';
+    const senderAcc = transaction.sender?.account || 'N/A';
+    currentY += drawRow('Name', senderName, currentY);
+    currentY += drawRow('Account', senderAcc, currentY);
+    currentY += 3;
+
+    drawDivider(currentY);
+    currentY += 8;
+
+    // Receiver Information
+    doc.setFontSize(11);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(100);
+    doc.text('Receiver Details', margin, currentY);
+    currentY += 8;
+
+    const receiverName = transaction.receiver?.name || 'N/A';
+    const receiverAcc = transaction.receiver?.account || 'N/A';
+    currentY += drawRow('Name', receiverName, currentY);
+    currentY += drawRow('Account', receiverAcc, currentY);
+    currentY += 3;
 
     drawDivider(currentY);
     currentY += 8;
@@ -392,14 +432,12 @@ export const downloadReceipt = async (
     const transactionDate = formatDate(transaction.date || transaction.date_created_time);
     const transactionDesc = transaction.narration || transaction.description || 'N/A';
 
-    drawRow('Reference', transaction.reference || transaction.id || 'N/A', currentY);
-    currentY += 7;
-    drawRow('Type', transactionType, currentY);
-    currentY += 7;
-    drawRow('Date', transactionDate, currentY);
-    currentY += 7;
-    drawRow('Description', transactionDesc, currentY);
-    currentY += 12;
+    currentY += drawRow('Reference', transaction.reference || transaction.id || 'N/A', currentY);
+    currentY += drawRow('Type', transactionType, currentY);
+    currentY += drawRow('Date', transactionDate, currentY);
+    // Description can be long, so ensure we have space
+    currentY += drawRow('Description', transactionDesc, currentY);
+    currentY += 4;
 
     drawDivider(currentY);
     currentY += 10;

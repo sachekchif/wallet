@@ -14,7 +14,15 @@ export interface Transaction {
         name: string;
         email: string;
     };
-    type: "Deposit" | "Withdrawal" | "Transfer" | "Bill Payment";
+    sender?: {
+        name: string;
+        account: string;
+    };
+    receiver?: {
+        name: string;
+        account: string;
+    };
+    type: string;
     amount: number;
     fee: number;
     total: number;
@@ -154,12 +162,21 @@ const TransactionDetails: React.FC = () => {
                         <Divider />
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 p-4">
-                            <Descriptions title="Payer Information" column={1} size="small">
-                                <Descriptions.Item label="Customer Name">
-                                    <span className="font-semibold text-gray-900">{transaction.customer.name}</span>
+                            <Descriptions title="Sender Details" column={1} size="small">
+                                <Descriptions.Item label="Name">
+                                    <span className="font-semibold text-gray-900">{transaction.sender?.name || transaction.customer.name}</span>
                                 </Descriptions.Item>
-                                <Descriptions.Item label="Email Address">
-                                    <span className="text-gray-600">{transaction.customer.email}</span>
+                                <Descriptions.Item label="Account">
+                                    <span className="text-gray-600">{transaction.sender?.account || 'N/A'}</span>
+                                </Descriptions.Item>
+                            </Descriptions>
+
+                            <Descriptions title="Receiver Details" column={1} size="small">
+                                <Descriptions.Item label="Name">
+                                    <span className="font-semibold text-gray-900">{transaction.receiver?.name || 'N/A'}</span>
+                                </Descriptions.Item>
+                                <Descriptions.Item label="Account">
+                                    <span className="text-gray-600">{transaction.receiver?.account || 'N/A'}</span>
                                 </Descriptions.Item>
                             </Descriptions>
 

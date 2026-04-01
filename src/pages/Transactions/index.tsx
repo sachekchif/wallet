@@ -3,28 +3,36 @@ import {
   Select,
   Button,
   Space,
-  message
+  message,
+  notification,
+  Pagination
 } from "antd";
 import { useSearchParams } from "react-router-dom";
-import {
-  FiDownload,
-  FiSearch,
-  FiFilter,
-  FiEye,
-  FiRefreshCcw,
-  FiCopy
-} from "react-icons/fi";
-import { FaFileInvoiceDollar, FaArrowDown, FaArrowUp } from "react-icons/fa";
-import { exportToCSV, downloadReceipt } from "../../Utils/exportUtils";
-import { useGetTransactionsQuery } from "../../store/api/transactionsApi";
+import { FiDownload, FiSearch, FiEye, FiRefreshCcw, FiCopy } from "react-icons/fi";
+import { FaArrowDown, FaArrowUp } from "react-icons/fa";
+import { downloadReceipt, exportStatementToPDF } from "../../Utils/exportUtils";
+import { useGetTransactionsQuery, useLazyGetTransactionsQuery } from "../../store/api/transactionsApi";
 import Loader from "../../components/Loader";
 import TransactionDetailDrawer, { Transaction } from "../../components/Transactions/TransactionDetailDrawer";
 import FilterModal from "../../components/common/FilterModal";
+import StatementDownloadModal from "../../components/Transactions/StatementDownloadModal";
+import logo from "../../assets/images/logo-green.png";
 
 const TransactionsPage = () => {
   const [searchParams] = useSearchParams();
   const customerId = searchParams.get("customerId");
-  const { data: transactionsData, isLoading: isTransactionsLoading, isFetching, refetch } = useGetTransactionsQuery(customerId ? { customerId } : undefined);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
+
+  const { data: transactionsData, isLoading: isTransactionsLoading, isFetching, refetch } = useGetTransactionsQuery({
+    customerId: customerId || undefined,
+    page: currentPage,
+    pageSize: pageSize
+  });
+
+  const [transactionsTrigger] = useLazyGetTransactionsQuery();
 
   const [isSpinning, setIsSpinning] = useState(false);
   const handleRefresh = async () => {
@@ -42,6 +50,14 @@ const TransactionsPage = () => {
   const transactions = (transactionsData?.data?.items || []).map(t => ({
     id: t.id,
     reference: t.session_id || `REF-${t.id.substring(0, 8).toUpperCase()}`,
+    sender: {
+      name: t.originator_account_name || 'N/A',
+      account: t.originator_account_number || 'N/A'
+    },
+    receiver: {
+      name: t.beneficiary_account_name || 'N/A',
+      account: t.beneficiary_account_number || 'N/A'
+    },
     customer: {
       name: t.transaction_type?.toLowerCase() === 'credit' ? t.originator_account_name : t.beneficiary_account_name,
       email: "customer@example.com"
@@ -50,23 +66,65 @@ const TransactionsPage = () => {
     amount: t.amount,
     fee: 0,
     total: t.amount,
-    status: t.status.toLowerCase() as any,
+    status: (t.transaction_type?.toLowerCase() === 'credit' ? 'walletTreated' : t.status) as any,
     date: new Date(t.date_created_time).toLocaleString(),
     channel: "N/A",
     description: t.narration
   }));
 
-  const handleExportReport = () => {
-    const dataToExport = transactions.map(t => ({
-      'Reference': t.reference,
-      'Customer Name': t.customer.name,
-      'Type': t.type,
-      'Amount (NGN)': t.amount,
-      'Status': t.status.toUpperCase(),
-      'Date': t.date,
-      'Description': t.description
-    }));
-    exportToCSV(dataToExport, 'Merchant_Transactions_Report');
+  const handleDownloadAll = async (type: 'current' | 'full') => {
+    try {
+      let dataToExport = transactionsData?.data?.items || [];
+
+      if (type === 'full') {
+        notification.info({
+          message: 'Preparing Statement',
+          description: 'Fetching full transaction history...',
+          key: 'statement_download',
+          duration: 0,
+          placement: 'bottomRight'
+        });
+
+        let allTransactions: any[] = [];
+        let page = 1;
+        const size = 100;
+        let totalPages = 1;
+
+        do {
+          const result = await transactionsTrigger({
+            customerId: customerId || undefined,
+            page: page,
+            pageSize: size
+          }).unwrap();
+
+          if (result?.data?.items) {
+            allTransactions = [...allTransactions, ...result.data.items];
+            totalPages = result.data.totalPages;
+          }
+          page++;
+        } while (page <= totalPages);
+
+        dataToExport = allTransactions;
+
+        notification.success({
+          message: 'Data Ready',
+          description: 'Generating your professional statement PDF...',
+          key: 'statement_download',
+          duration: 3
+        });
+      }
+
+      const tempCustomer = {
+        name: customerId ? `Customer ${customerId.substring(0, 8)}` : "SunTrust Wallet Records",
+        email: "admin@suntrust.com"
+      };
+
+      await exportStatementToPDF(tempCustomer, dataToExport, logo);
+      message.success("Statement downloaded successfully");
+    } catch (error) {
+      console.error(error);
+      message.error("Failed to generate statement");
+    }
   };
 
   const [selectedTransaction, setSelectedTransaction] = useState<any | null>(null);
@@ -80,7 +138,7 @@ const TransactionsPage = () => {
 
   const getStatusTag = (status: any) => {
     const statusClasses: any = {
-      successful: "bg-green-100 text-green-700 border border-green-200",
+      Completed: "bg-green-100 text-green-700 border border-green-200",
       walletTreated: "bg-green-100 text-green-700 border border-green-200",
       wallettreated: "bg-green-100 text-green-700 border border-green-200",
       walletCompleted: "bg-green-100 text-green-700 border border-green-200",
@@ -111,10 +169,10 @@ const TransactionsPage = () => {
           <Button
             type="primary"
             className="!bg-[#01491d] flex items-center gap-2"
-            icon={<FaFileInvoiceDollar />}
-            onClick={handleExportReport}
+            icon={<FiDownload />}
+            onClick={() => setIsDownloadModalOpen(true)}
           >
-            Generate Report
+            Download All Transactions Statement
           </Button>
         </Space>
       </div>
@@ -143,13 +201,13 @@ const TransactionsPage = () => {
                 { value: 'failed', label: 'Failed' },
               ]}
             />
-            <button
+            {/* <button
               className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-200 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors h-[42px]"
               onClick={() => setIsFilterModalOpen(true)}
             >
               <FiFilter className="text-gray-400" />
               <span>More Filters</span>
-            </button>
+            </button> */}
           </div>
         </div>
 
@@ -159,7 +217,8 @@ const TransactionsPage = () => {
               <tr>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Date & Time</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Session ID</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Customer</th>
+                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Sender</th>
+                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Receiver</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Type</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Amount</th>
                 <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
@@ -170,7 +229,7 @@ const TransactionsPage = () => {
               {isTransactionsLoading ? (
                 <tr><td colSpan={7} className="px-6 py-12 text-center"><Loader /></td></tr>
               ) : transactions.length === 0 ? (
-                <tr><td colSpan={7} className="px-6 py-12 text-center text-gray-500">No transactions found</td></tr>
+                <tr><td colSpan={8} className="px-6 py-12 text-center text-gray-500">No transactions found</td></tr>
               ) : (
                 transactions.map((trx) => (
                   <tr key={trx.id} className="hover:bg-green-50/20 transition-colors cursor-pointer" onClick={() => handleRowClick(trx)}>
@@ -185,7 +244,8 @@ const TransactionsPage = () => {
                         }} />
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm font-semibold text-gray-900">{trx.customer.name}</td>
+                    <td className="px-6 py-4 text-sm font-semibold text-gray-900">{trx.sender.name}</td>
+                    <td className="px-6 py-4 text-sm font-semibold text-gray-900">{trx.receiver.name}</td>
                     <td className="px-6 py-4 text-sm">
                       <div className="flex items-center gap-2">
                         {trx.type?.toLowerCase() === "credit" ? <FaArrowDown className="text-green-500" /> : <FaArrowUp className="text-red-500" />}
@@ -193,7 +253,7 @@ const TransactionsPage = () => {
                       </div>
                     </td>
                     <td className="px-6 py-4 font-bold text-gray-900">₦{(trx.amount ?? 0).toLocaleString()}</td>
-                    <td className="px-6 py-4">{getStatusTag(trx.status)}</td>
+                    <td className="px-6 py-4">{getStatusTag(trx.status === 'walletTreated' || trx.status === 'wallettreated' || trx.status === 'walletCompleted' ? 'Completed' : trx.status)}</td>
                     <td className="px-6 py-4 flex items-center gap-3">
                       <button onClick={(e) => { e.stopPropagation(); handleRowClick(trx); }} className="text-gray-400 hover:text-green-600 p-1.5 rounded-md hover:bg-green-50"><FiEye size={18} /></button>
                       <button onClick={(e) => { e.stopPropagation(); downloadReceipt(trx); }} className="text-gray-400 hover:text-blue-600 p-1.5 rounded-md hover:bg-blue-50"><FiDownload size={18} /></button>
@@ -204,7 +264,35 @@ const TransactionsPage = () => {
             </tbody>
           </table>
         </div>
+
+        {(transactionsData?.data?.totalCount ?? 0) > 0 && transactionsData?.data && (
+          <div className="mt-8 flex items-center justify-between px-6 py-4 bg-gray-50/50 rounded-xl border border-gray-100">
+            <div className="text-sm text-gray-500">
+              Showing <span className="font-medium text-gray-900">{((currentPage - 1) * pageSize) + 1}</span> to <span className="font-medium text-gray-900">{Math.min(currentPage * pageSize, transactionsData.data.totalCount)}</span> of <span className="font-medium text-gray-900">{transactionsData.data.totalCount.toLocaleString()}</span> transactions
+            </div>
+            <Pagination
+              current={currentPage}
+              total={transactionsData.data.totalCount}
+              pageSize={pageSize}
+              onChange={(page, size) => {
+                setCurrentPage(page);
+                setPageSize(size);
+              }}
+              showSizeChanger
+              showQuickJumper
+              pageSizeOptions={['10', '20', '50', '100']}
+              size="default"
+              className="custom-pagination"
+            />
+          </div>
+        )}
       </div>
+
+      <StatementDownloadModal
+        open={isDownloadModalOpen}
+        onClose={() => setIsDownloadModalOpen(false)}
+        onDownload={handleDownloadAll}
+      />
 
       <TransactionDetailDrawer visible={drawerVisible} onClose={() => setDrawerVisible(false)} transaction={selectedTransaction} />
       <FilterModal visible={isFilterModalOpen} onClose={() => setIsFilterModalOpen(false)} onApply={() => setIsFilterModalOpen(false)} onReset={() => { }} type="transactions" />
