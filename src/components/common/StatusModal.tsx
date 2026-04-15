@@ -16,6 +16,7 @@ interface StatusModalProps {
     onSecondaryAction?: () => void;
     loading?: boolean;
     color?: string; // Optional custom color (hex)
+    isCustomIcon?: boolean; // If true, rendering will skip the circular wrapper
 }
 
 export const StatusModal: React.FC<StatusModalProps> = ({
@@ -30,6 +31,7 @@ export const StatusModal: React.FC<StatusModalProps> = ({
     onSecondaryAction,
     loading = false,
     color = '#7C3AED', // Default purple
+    isCustomIcon = false,
 }) => {
     if (open) {
         console.log(`StatusModal "${title}" is now OPEN`);
@@ -50,21 +52,34 @@ export const StatusModal: React.FC<StatusModalProps> = ({
             }}
         >
             <div className="flex flex-col items-center text-center">
-                {/* Icon with colored circle background */}
-                <div
-                    className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
-                    style={{ backgroundColor: `${color}15` }}
-                >
-                    <div style={{ color: color }} className="text-2xl">
+                {/* Icon Rendering */}
+                {isCustomIcon ? (
+                    <div className="mb-6 w-full flex justify-center">
                         {icon}
                     </div>
-                </div>
+                ) : (
+                    <div
+                        className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
+                        style={{ backgroundColor: `${color}15` }}
+                    >
+                        {/* <div style={{ color: color }} className="text-2xl">
+                            {icon}
+                        </div> */}
+                    </div>
+                )}
 
-                <Title level={4} className="!mb-3 !font-bold text-gray-900">
+                <Title
+                    level={4}
+                    className="!mb-3 !font-medium text-gray-900"
+                    style={{ fontFamily: "'Clash Display', sans-serif" }}
+                >
                     {title}
                 </Title>
 
-                <Text className="text-gray-500 mb-8 block text-sm leading-relaxed max-w-[340px]">
+                <Text
+                    className="text-gray-500 mb-8 block text-sm leading-relaxed max-w-[340px]"
+                    style={{ fontFamily: "'SF Pro Display', sans-serif" }}
+                >
                     {description}
                 </Text>
 

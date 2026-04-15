@@ -9,10 +9,14 @@ import { StatusModal } from './common/StatusModal';
 import { RootState } from '../store';
 import { hideSessionExpired, showLogoutModal, hideLogoutModal } from '../store/slices/uiSlice';
 import { FiLogOut, FiAlertTriangle } from 'react-icons/fi';
+import { useFetchOrganizationKycQuery } from '../store/api/profileApi';
+import { MdOutlineDocumentScanner } from 'react-icons/md';
+import sunLogo from '../assets/images/sun.png';
 
 const AppLayout: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [countdown, setCountdown] = useState<number>(10);
+  const [showKycModal, setShowKycModal] = useState<boolean>(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -60,6 +64,43 @@ const AppLayout: React.FC = () => {
   }, [sessionExpiredModal.open]);
 
   const { isTest } = useMode();
+  const { data: kycData, isSuccess: kycLoaded } = useFetchOrganizationKycQuery();
+
+  useEffect(() => {
+    // KYC Modal logic: Show if in TEST environment and KYC is incomplete
+    // In LIVE environment, we don't show the modal even if KYC is incomplete
+    if (isTest && kycLoaded) {
+      const orgKycData = kycData?.data?.data || kycData?.data || kycData;
+
+      // Basic check: if we don't have essential KYC data, show the modal
+      const isIncomplete = !orgKycData || Object.keys(orgKycData).length === 0 || !orgKycData.tin;
+
+      if (isIncomplete) {
+        setShowKycModal(true);
+      }
+    }
+  }, [isTest, kycLoaded, kycData]);
+
+  const kycIconJSX = (
+    <div className="flex items-center justify-center gap-4 relative">
+      {/* Circle 1: User Business Info */}
+      <div className="w-16 h-16 rounded-full bg-amber-50 flex items-center justify-center border-2 border-amber-500 shadow-sm relative z-10">
+        <MdOutlineDocumentScanner className="text-2xl text-amber-600" />
+      </div>
+
+      {/* Connection Arrow */}
+      <div className="flex items-center mx-4">
+      </div>
+
+      {/* Circle 2: SunTrust Validation */}
+      <div className="w-16 h-16 rounded-full bg-white flex items-center justify-center border-2 border-green-200 shadow-sm relative z-10">
+        <img src={sunLogo} alt="SunTrust" className="w-10 h-10 object-contain" />
+      </div>
+
+      {/* Background Decorative Line */}
+      <div className="absolute top-1/2 left-1/4 right-1/4 h-0.5 bg-gradient-to-r from-amber-200 via-amber-300 to-transparent -z-0" />
+    </div>
+  );
 
   return (
     <div className={`flex flex-col h-screen bg-white ${isTest ? 'border-t-4 border-amber-500' : ''}`}>
@@ -150,6 +191,23 @@ const AppLayout: React.FC = () => {
           </button>
         </div>
       )}
+      {/* KYC Completion Modal */}
+      <StatusModal
+        open={showKycModal}
+        onClose={() => setShowKycModal(false)}
+        title="Complete Your KYC"
+        description="Please complete your KYC onboarding to activate your account and gain full access to all merchant features in the public environment."
+        icon={kycIconJSX}
+        isCustomIcon={true}
+        primaryButtonText="Complete KYC"
+        onPrimaryAction={() => {
+          setShowKycModal(false);
+          navigate('/kyc');
+        }}
+        secondaryButtonText="Not Now"
+        onSecondaryAction={() => setShowKycModal(false)}
+        color="#005924" // Amber
+      />
     </div>
   );
 };

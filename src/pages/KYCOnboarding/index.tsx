@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Typography, Steps, Form, Input, Button, message, Result, Select } from 'antd';
+import { Typography, Steps, Form, Input, Button, message, Result, Select, InputNumber } from 'antd';
 import { CloseOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import SunLogo from '../../assets/images/sun.png';
@@ -120,7 +120,13 @@ const KYCOnboardingPage = () => {
                     </Form.Item>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <Form.Item name="projectedAnnualVolume" label="Projected Annual Volume" rules={[{ required: true, message: 'Please enter projected volume' }]}>
-                            <Input placeholder="e.g 10000000" />
+                            <InputNumber
+                                placeholder="e.g 10,000,000"
+                                className="!w-full"
+                                formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                                parser={(value) => value!.replace(/\$\s?|(,*)/g, '')}
+                                controls={false}
+                            />
                         </Form.Item>
                         <Form.Item name="staffSize" label="Staff Size" rules={[{ required: true, message: 'Please select staff size' }]}>
                             <Select placeholder="Select staff size">
