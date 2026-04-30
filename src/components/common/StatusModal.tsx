@@ -62,9 +62,9 @@ export const StatusModal: React.FC<StatusModalProps> = ({
                         className="w-16 h-16 rounded-full flex items-center justify-center mb-6"
                         style={{ backgroundColor: `${color}15` }}
                     >
-                        {/* <div style={{ color: color }} className="text-2xl">
+                        <div style={{ color: color }} className="text-2xl">
                             {icon}
-                        </div> */}
+                        </div>
                     </div>
                 )}
 

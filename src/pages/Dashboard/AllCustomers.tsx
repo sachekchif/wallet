@@ -53,13 +53,13 @@ const CustomerTable = ({
                 <table className="min-w-full">
                     <thead className="bg-[#F8FAF9]">
                         <tr>
-                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Customer Name</th>
-                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Contact Info</th>
-                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Current Balance</th>
-                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Account Number</th>
-                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Tier</th>
-                            <th className="px-2 sm:px-6 py-4 text-left text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Date Joined</th>
-                            <th className="px-2 sm:px-6 py-4 text-right text-[10px] sm:text-xs font-semibold text-gray-400 uppercase">Actions</th>
+                            <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-medium text-gray-400 uppercase">Customer Name</th>
+                            <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-medium text-gray-400 uppercase">Contact Info</th>
+                            <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-medium text-gray-400 uppercase">Current Balance</th>
+                            <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-medium text-gray-400 uppercase">Account Number</th>
+                            <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-medium text-gray-400 uppercase">Tier</th>
+                            <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-medium text-gray-400 uppercase">Date Joined</th>
+                            <th className="px-4 lg:px-6 py-3 lg:py-4 text-right text-[10px] font-medium text-gray-400 uppercase">Actions</th>
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-100 border-t border-gray-100">
@@ -70,25 +70,25 @@ const CustomerTable = ({
                         ) : (
                             customers.map((customer: any) => (
                                 <tr key={customer.id} className="hover:bg-gray-50/50 transition-colors">
-                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap">
+                                    <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
                                         <div className="flex items-center">
                                             <div className="">
-                                                <div className="text-[10px] sm:text-sm font-medium text-gray-900 leading-tight">{customer.name}</div>
+                                                <div className="text-xs text-gray-900 leading-tight">{customer.name}</div>
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap">
-                                        <div className="text-[10px] sm:text-sm text-black">{customer.email}</div>
-                                        <div className="text-[9px] sm:text-[11px] text-gray-700">{customer.phone}</div>
+                                    <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
+                                        <div className="text-xs text-black">{customer.email}</div>
+                                        <div className="text-[10px] text-gray-700">{customer.phone}</div>
                                     </td>
-                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap font-medium">
-                                        <div className="text-[10px] sm:text-sm text-gray-900">₦{Number(customer.current_balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                                    <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap">
+                                        <div className="text-xs text-gray-900">₦{Number(customer.current_balance || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
                                     </td>
-                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap"><div className="text-[10px] sm:text-sm text-gray-900 font-medium">{customer.account_number}</div></td>
-                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap"><span className="px-2 sm:px-3 py-1 text-[10px] sm:text-xs font-bold rounded-full bg-blue-100 text-blue-700">Tier {customer.tier}</span></td>
-                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap text-[10px] sm:text-sm text-gray-400">{new Date(customer.dateJoined).toLocaleDateString()}</td>
-                                    <td className="px-2 sm:px-6 py-5 whitespace-nowrap text-right">
-                                        <button onClick={() => onViewCustomer(customer)} className="text-gray-400 hover:text-gray-600 px-2 sm:px-3 py-1.5 rounded-lg bg-[#F3F4F6] text-[10px] sm:text-xs font-semibold transform active:scale-95 transition-transform">Details</button>
+                                    <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap"><div className="text-xs text-gray-900">{customer.account_number}</div></td>
+                                    <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap"><span className="px-2 sm:px-3 py-1 text-[10px] font-medium rounded-full bg-blue-100 text-blue-700">Tier {customer.tier}</span></td>
+                                    <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap text-xs text-gray-400">{new Date(customer.dateJoined).toLocaleDateString()}</td>
+                                    <td className="px-4 lg:px-6 py-3 lg:py-4 whitespace-nowrap text-right">
+                                        <button onClick={() => onViewCustomer(customer)} className="text-gray-400 hover:text-gray-600 px-2 sm:px-3 py-1.5 rounded-lg bg-[#F3F4F6] text-[10px] font-medium transform active:scale-95 transition-transform">Details</button>
                                     </td>
                                 </tr>
                             ))

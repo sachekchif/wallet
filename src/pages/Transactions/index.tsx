@@ -146,7 +146,7 @@ const TransactionsPage = () => {
       pending: "bg-orange-100 text-orange-700 border border-orange-200",
     };
     return (
-      <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClasses[status]}`}>
+      <span className={`px-2 lg:px-3 py-0.5 lg:py-1 inline-flex text-[10px] leading-5 font-semibold rounded-full ${statusClasses[status]}`}>
         {status}
       </span>
     );
@@ -215,14 +215,14 @@ const TransactionsPage = () => {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Date & Time</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Session ID</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Sender</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Receiver</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Type</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Amount</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                <th className="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase">Action</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Date & Time</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Session ID</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Sender</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Receiver</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Type</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Amount</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Status</th>
+                <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-[10px] font-semibold text-gray-500 uppercase">Action</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-100">
@@ -233,10 +233,10 @@ const TransactionsPage = () => {
               ) : (
                 transactions.map((trx) => (
                   <tr key={trx.id} className="hover:bg-green-50/20 transition-colors cursor-pointer" onClick={() => handleRowClick(trx)}>
-                    <td className="px-6 py-4 text-sm text-gray-600">{trx.date}</td>
-                    <td className="px-6 py-4 text-sm font-semibold text-blue-600">
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 text-xs text-gray-600">{trx.date}</td>
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 text-xs font-semibold text-blue-600">
                       <div className="flex items-center gap-2">
-                        <span className="truncate max-w-[120px]">{trx.reference}</span>
+                        <span className="truncate max-w-[100px] lg:max-w-[120px]">{trx.reference}</span>
                         <FiCopy className="cursor-pointer text-gray-400 hover:text-blue-600" onClick={(e) => {
                           e.stopPropagation();
                           navigator.clipboard.writeText(trx.reference);
@@ -244,17 +244,17 @@ const TransactionsPage = () => {
                         }} />
                       </div>
                     </td>
-                    <td className="px-6 py-4 text-sm font-semibold text-gray-900">{trx.sender.name}</td>
-                    <td className="px-6 py-4 text-sm font-semibold text-gray-900">{trx.receiver.name}</td>
-                    <td className="px-6 py-4 text-sm">
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 text-xs font-semibold text-gray-900">{trx.sender.name}</td>
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 text-xs font-semibold text-gray-900">{trx.receiver.name}</td>
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 text-xs">
                       <div className="flex items-center gap-2">
                         {trx.type?.toLowerCase() === "credit" ? <FaArrowDown className="text-green-500" /> : <FaArrowUp className="text-red-500" />}
                         {trx.type}
                       </div>
                     </td>
-                    <td className="px-6 py-4 font-bold text-gray-900">₦{(trx.amount ?? 0).toLocaleString()}</td>
-                    <td className="px-6 py-4">{getStatusTag(trx.status === 'walletTreated' || trx.status === 'wallettreated' || trx.status === 'walletCompleted' ? 'Completed' : trx.status)}</td>
-                    <td className="px-6 py-4 flex items-center gap-3">
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 text-xs font-bold text-gray-900">₦{(trx.amount ?? 0).toLocaleString()}</td>
+                    <td className="px-4 lg:px-6 py-3 lg:py-4">{getStatusTag(trx.status === 'walletTreated' || trx.status === 'wallettreated' || trx.status === 'walletCompleted' ? 'Completed' : trx.status)}</td>
+                    <td className="px-4 lg:px-6 py-3 lg:py-4 flex items-center gap-2 lg:gap-3">
                       <button onClick={(e) => { e.stopPropagation(); handleRowClick(trx); }} className="text-gray-400 hover:text-green-600 p-1.5 rounded-md hover:bg-green-50"><FiEye size={18} /></button>
                       <button onClick={(e) => { e.stopPropagation(); downloadReceipt(trx); }} className="text-gray-400 hover:text-blue-600 p-1.5 rounded-md hover:bg-blue-50"><FiDownload size={18} /></button>
                     </td>
