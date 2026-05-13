@@ -55,7 +55,7 @@ const KYCOnboardingPage = () => {
 
             // Map form values to the KYC Info payload structure
             const payload = {
-                projectedAnnualVolume: values.projectedAnnualVolume || "",
+                projectedAnnualVolume: values.projectedAnnualVolume ? String(values.projectedAnnualVolume) : "",
                 staffSize: values.staffSize || "",
                 industryId: values.industryId,
                 businessTypeId: values.businessTypeId,
