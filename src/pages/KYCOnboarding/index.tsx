@@ -83,7 +83,27 @@ const KYCOnboardingPage = () => {
             if (error?.errorFields) {
                 // Validation failed, do nothing, antd shows errors
             } else {
-                message.error(error?.data?.statusMessage || error?.statusMessage || 'Failed to submit KYC information. Please try again.');
+                const msg = error?.data?.statusMessage || error?.statusMessage || 'Failed to submit KYC information. Please try again.';
+                const lowerMsg = msg.toLowerCase();
+
+                if (lowerMsg.includes("url") || lowerMsg.includes("domain")) {
+                    form.setFields([{ name: 'business_domain', errors: [msg] }]);
+                    setCurrentStep(0);
+                } else if (lowerMsg.includes("phone")) {
+                    form.setFields([{ name: 'phone', errors: [msg] }]);
+                    setCurrentStep(1);
+                } else if (lowerMsg.includes("email")) {
+                    form.setFields([{ name: 'email', errors: [msg] }]);
+                    setCurrentStep(1);
+                } else if (lowerMsg.includes("tin")) {
+                    form.setFields([{ name: 'tin', errors: [msg] }]);
+                    setCurrentStep(0);
+                } else if (lowerMsg.includes("settlement") || lowerMsg.includes("account number")) {
+                    form.setFields([{ name: 'settlement_account', errors: [msg] }]);
+                    setCurrentStep(1);
+                } else {
+                    message.error(msg);
+                }
             }
         }
     };
