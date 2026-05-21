@@ -216,8 +216,8 @@ const FlowCard = ({ inflowAmount, outflowAmount }: FlowCardProps) => {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const options = [
-    { value: "inflow" as const, label: "Inflow", icon: <FiArrowDown size={12} /> },
-    { value: "outflow" as const, label: "Outflow", icon: <FiArrowUp size={12} /> },
+    { value: "inflow" as const, label: "Inflow", icon: <FiArrowDown size={12} className="hover:!text-white" /> },
+    { value: "outflow" as const, label: "Outflow", icon: <FiArrowUp size={12} className="hover:!text-white" /> },
   ];
 
   const activeOption = options.find(opt => opt.value === activeTab);

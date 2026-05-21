@@ -166,7 +166,14 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({ isOpen, onClose, on
                                             { pattern: /^\d{10,11}$/, message: "Must be 10 or 11 digits" }
                                         ]}
                                     >
-                                        <Input addonBefore="+234" maxLength={11} placeholder="Enter phone number" className="h-10 sm:h-12 rounded-lg custom-phone-input" />
+                                        <div className="h-10 sm:h-12 [&_.ant-input-wrapper]:!h-full [&_.ant-input-group-addon]:!h-full  [&_.ant-input-group-addon]:!items-center [&_.ant-input]:!h-full">
+                                            <Input
+                                                addonBefore="+234"
+                                                maxLength={11}
+                                                placeholder="Enter phone number"
+                                                className="rounded-lg h-full"
+                                            />
+                                        </div>
                                     </Form.Item>
                                 </Col>
                             </Row>
