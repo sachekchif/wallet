@@ -21,6 +21,8 @@ export interface ProfileData {
     userRoleInfo: UserRoleInfo;
     organization: string;
     currentEnvironment: string;
+    kycVerified: boolean;
+    collections_account?: string;
 }
 
 export interface ProfileDetailsResponse {

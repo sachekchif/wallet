@@ -76,7 +76,11 @@ const AppLayout: React.FC = () => {
       const isIncomplete = !orgKycData || Object.keys(orgKycData).length === 0 || !orgKycData.tin;
 
       if (isIncomplete) {
-        setShowKycModal(true);
+        const hasSeen = sessionStorage.getItem('hasSeenKycModal');
+        if (!hasSeen) {
+          setShowKycModal(true);
+          sessionStorage.setItem('hasSeenKycModal', 'true');
+        }
       }
     }
   }, [isTest, kycLoaded, kycData]);

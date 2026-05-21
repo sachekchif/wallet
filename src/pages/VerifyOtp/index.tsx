@@ -68,7 +68,7 @@ const VerifyOtpPage = () => {
                 });
             }
         } catch (error: any) {
-            const errorMessage = error?.status === 'FETCH_ERROR' 
+            const errorMessage = error?.status === 'FETCH_ERROR'
                 ? "Network error: Unable to connect to server. Please check your internet connection."
                 : (error?.data?.statusMessage || "An error occurred during verification");
 
@@ -97,6 +97,7 @@ const VerifyOtpPage = () => {
             if (response.data?.continuationId) {
                 setContinuationId(response.data.continuationId);
                 sessionStorage.setItem("continuationId", response.data.continuationId);
+                setOtp("");
 
                 api.success({
                     message: "OTP Resent",
@@ -184,13 +185,13 @@ const VerifyOtpPage = () => {
                                     Verify OTP
                                 </h2>
                                 <p className="text-gray-500">
-                                    Enter the 6-digit code sent to <br />
+                                    Enter the 6-digit code sent to: {" "}
                                     <span className="text-gray-800 font-medium">{email}</span>
                                 </p>
                             </div>
 
                             <form onSubmit={handleVerify} className="flex flex-col w-full gap-8">
-                                <div className="flex flex-col items-center">
+                                <div className="flex flex-col items-center gap-2">
                                     <CustomOtpInput
                                         value={otp}
                                         onChange={setOtp}
@@ -200,7 +201,14 @@ const VerifyOtpPage = () => {
                                     {/* <p className="mt-4 text-sm text-gray-400 font-medium text-center">
                                         Please enter the characters carefully
                                     </p> */}
+                                    <ResendTimer
+                                        onResend={handleResendOtp}
+                                        disabled={isVerifying || isResending}
+                                        loading={isResending}
+                                        seconds={60}
+                                    />
                                 </div>
+
 
                                 <Button
                                     type="primary"
@@ -224,12 +232,7 @@ const VerifyOtpPage = () => {
                                     >
                                         incorrect email? <span className="!text-green-600">Back to Login</span>
                                     </Link>
-                                    <ResendTimer
-                                        onResend={handleResendOtp}
-                                        disabled={isVerifying || isResending}
-                                        loading={isResending}
-                                        seconds={60}
-                                    />
+
                                 </div>
                             </form>
                         </div>

@@ -86,7 +86,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, onLogout }) => {
                           {isActive ? item.activeIcon : item.icon}
                         </div>
                         {!isCollapsed && (
-                          <span className="ml-3 whitespace-nowrap text-[13px] font-medium">{item.name}</span>
+                          <span className="ml-3 whitespace-nowrap text-[13px] font-normal">{item.name}</span>
                         )}
                       </>
                     )}

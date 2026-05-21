@@ -432,3 +432,17 @@ background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/s
 
 /* Extra large devices (large laptops and desktops, 1200px and up) */
 @media only screen and (min-width: 1200px) {}
+
+.custom-phone-input.ant-input-group-wrapper,
+.custom-phone-input.ant-input-group-wrapper .ant-input-wrapper, 
+.custom-phone-input.ant-input-group-wrapper .ant-input-group {
+  height: 100% !important;
+}
+.custom-phone-input.ant-input-group-wrapper .ant-input {
+  height: 100% !important;
+}
+.custom-phone-input.ant-input-group-wrapper .ant-input-group-addon {
+  height: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+}

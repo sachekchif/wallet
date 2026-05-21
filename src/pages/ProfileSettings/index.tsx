@@ -11,7 +11,6 @@ export const AccountSettingsPage = () => {
     saveBusinessInfo,
     profileData,
     orgKycData,
-    orgKycResponse,
   } = useAccountSettings();
 
   const userProfileInfo = profileData ? {
@@ -20,7 +19,7 @@ export const AccountSettingsPage = () => {
     phone: orgKycData?.phone_number || '',
     role: profileData.userRoleInfo.roleName,
     department: '',
-    kycStatus: orgKycResponse?.statusCode === "96" ? 'unverified' : 'verified' as any
+    kycStatus: profileData?.kycVerified ? 'verified' : 'unverified' as any
   } : undefined;
 
   const items = [

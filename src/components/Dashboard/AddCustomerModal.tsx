@@ -1,6 +1,7 @@
-import React, { useState } from "react";
-import { Modal, Form, Input, Button, Row, Col, DatePicker, Result } from "antd";
+import React, { useState, useMemo } from "react";
+import { Modal, Form, Input, Button, Row, Col, DatePicker, Result, Select } from "antd";
 import { CheckCircleFilled } from "@ant-design/icons";
+import locationsData from "../../Utils/locations.json";
 
 interface AddCustomerModalProps {
     isOpen: boolean;
@@ -13,6 +14,13 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({ isOpen, onClose, on
     const [form] = Form.useForm();
     const [isSuccess, setIsSuccess] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
+    const [selectedState, setSelectedState] = useState<string | null>(null);
+
+    const lgas = useMemo(() => {
+        if (!selectedState) return [];
+        const stateObj = locationsData.find((s: any) => s.state === selectedState);
+        return stateObj ? stateObj.lgas : [];
+    }, [selectedState]);
 
     const handleNext = async () => {
         try {
@@ -124,7 +132,6 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({ isOpen, onClose, on
                                     <Form.Item
                                         name="middleName"
                                         label={<span className="text-xs font-semibold text-gray-600">Middle Name</span>}
-                                        rules={[{ required: true, message: "Required" }]}
                                     >
                                         <Input placeholder="Enter middle name" className="h-10 sm:h-12 rounded-lg" />
                                     </Form.Item>
@@ -154,9 +161,12 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({ isOpen, onClose, on
                                     <Form.Item
                                         name="phoneNumber"
                                         label={<span className="text-xs font-semibold text-gray-600">Phone Number</span>}
-                                        rules={[{ required: true, message: "Required" }]}
+                                        rules={[
+                                            { required: true, message: "Required" },
+                                            { pattern: /^\d{10,11}$/, message: "Must be 10 or 11 digits" }
+                                        ]}
                                     >
-                                        <Input placeholder="Enter phone number" className="h-10 sm:h-12 rounded-lg" />
+                                        <Input addonBefore="+234" maxLength={11} placeholder="Enter phone number" className="h-10 sm:h-12 rounded-lg custom-phone-input" />
                                     </Form.Item>
                                 </Col>
                             </Row>
@@ -182,13 +192,22 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({ isOpen, onClose, on
                                         <Input placeholder="Enter business name" className="h-10 sm:h-12 rounded-lg" />
                                     </Form.Item>
                                 </Col>
-                                <Col xs={24}>
+                                <Col xs={24} md={12}>
                                     <Form.Item
-                                        name="street"
-                                        label={<span className="text-xs font-semibold text-gray-600">Street Address</span>}
+                                        name="state"
+                                        label={<span className="text-xs font-semibold text-gray-600">State</span>}
                                         rules={[{ required: true, message: "Required" }]}
                                     >
-                                        <Input placeholder="Enter full street address" className="h-10 sm:h-12 rounded-lg" />
+                                        <Select
+                                            showSearch
+                                            placeholder="Select state"
+                                            className="h-10 sm:h-12"
+                                            onChange={(value) => {
+                                                setSelectedState(value);
+                                                form.setFieldsValue({ lga: undefined });
+                                            }}
+                                            options={locationsData.map((s: any) => ({ label: s.state, value: s.state }))}
+                                        />
                                     </Form.Item>
                                 </Col>
                                 <Col xs={24} md={12}>
@@ -197,16 +216,22 @@ const AddCustomerModal: React.FC<AddCustomerModalProps> = ({ isOpen, onClose, on
                                         label={<span className="text-xs font-semibold text-gray-600">LGA</span>}
                                         rules={[{ required: true, message: "Required" }]}
                                     >
-                                        <Input placeholder="Enter LGA" className="h-10 sm:h-12 rounded-lg" />
+                                        <Select
+                                            showSearch
+                                            placeholder="Select LGA"
+                                            className="h-10 sm:h-12"
+                                            disabled={!selectedState}
+                                            options={lgas.map((lga: string) => ({ label: lga, value: lga }))}
+                                        />
                                     </Form.Item>
                                 </Col>
-                                <Col xs={24} md={12}>
+                                <Col xs={24}>
                                     <Form.Item
-                                        name="state"
-                                        label={<span className="text-xs font-semibold text-gray-600">State</span>}
+                                        name="street"
+                                        label={<span className="text-xs font-semibold text-gray-600">Street Address</span>}
                                         rules={[{ required: true, message: "Required" }]}
                                     >
-                                        <Input placeholder="Enter state" className="h-10 sm:h-12 rounded-lg" />
+                                        <Input placeholder="Enter full street address" className="h-10 sm:h-12 rounded-lg" />
                                     </Form.Item>
                                 </Col>
                             </Row>
